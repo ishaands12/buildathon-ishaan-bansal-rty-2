@@ -1,6 +1,8 @@
 # Drizzy · Prompt a game into existence, watch an agent play it
 
-**Live link:** _add the deployed URL here before 7:00 PM_ · **Demo video:** [demo.mp4](dashboard/static/demo.mp4) (also at `/demo.mp4` on the live site)
+**Live link:** https://drizzy.onrender.com · **Demo video:** https://drizzy.onrender.com/demo.mp4 (also in this repo: [demo.mp4](dashboard/static/demo.mp4))
+
+The free host sleeps when idle, so the first visit can take about a minute to wake.
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ishaands12/buildathon-ishaan-bansal-rty-2)
 
