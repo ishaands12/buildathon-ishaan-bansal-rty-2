@@ -12,11 +12,22 @@ Drizzy is a game-agnostic agent harness with a builder agent on top. Describe a 
 
 ## The problem
 
-A model can write a small game in about four seconds. It cannot tell you whether the game works. Generated games fail quietly: they accept illegal moves, never end, leak hidden state, or import code they should not. Nobody notices until a player is stuck, because nobody playtests something that took four seconds to write.
+**Who it is for:** someone with an idea for a small game and no engine, who asks a model to write it.
 
-This matters to people who make or study small games: teachers building puzzles for a class, hobbyists with an idea and no engine, and researchers who need fresh environments an agent has never seen.
+**What happens to them.** This is from our own build log on the day, not a hypothetical:
 
-It needs an agent because writing is one model call but trust needs a loop: write, check the code, play full games through a verifier, send failures back, and publish only what passes. The same harness that keeps a model honest while it plays 2048 is what makes its generated games safe to publish.
+- We asked a model for tic-tac-toe. It wrote about 100 lines in three seconds. The code looked fine. It also called `__import__`, which a game has no reason to do.
+- We asked a second model for a frog-hop puzzle. It wrote 123 clean-looking lines in 19 seconds. The board it returned was not a rectangle, so nothing could draw it.
+- We asked a third model for the same puzzle. Two replies were not in a usable format, one used `setattr`, and after four attempts there was still no game.
+- A fourth model, Gemini 3.5 Flash-Lite, passed first time on all 13 games in the shipped build log (`state/forged/builds.jsonl`).
+
+So most drafts work and some do not, and **you cannot tell which by reading them.** Every one of the bad drafts above looked as plausible as the good ones. A person with no engine and no test suite finds out when the game crashes, hangs, or quietly cheats, and at that point they cannot tell whether the fault is in the idea, the prompt, or the code.
+
+**Why it happens.** Writing a game is one model call. Knowing it works is not a writing problem at all: it needs the code inspected, the rules exercised, and full games played to the end. A model cannot do that for its own output by looking at it, and a faster model only produces unchecked games faster.
+
+**Why it needs an agent with a harness.** Trust takes a loop that the model does not control: write, check the code against an allowlist, play three full games through a verifier, send the exact failures back, and publish only what passes. That loop caught all three cases above. The second was repaired on the next attempt; the third was never published. The same harness that keeps a model honest while it plays 2048 is what makes a game it wrote safe to hand to a player.
+
+What we have not done: we did not interview users. The evidence here is our own build day, and three rejected drafts is a small sample.
 
 ## How the harness works
 

@@ -39,8 +39,8 @@
     <h2>The problem</h2>
     <p class="sub">A model can write a small game in four seconds. It cannot tell you whether the game works.</p>
     <div class="grid g3">
-      <div class="card"><span class="n">WHO</span><h3>People who make or study small games</h3><p>Teachers building puzzles for a class, hobbyists with an idea and no engine, and researchers who need fresh environments an agent has never seen.</p></div>
-      <div class="card"><span class="n">WHY IT BREAKS</span><h3>Generated games fail quietly</h3><p>A draft can accept illegal moves, never end, leak hidden state, or import code it should not. Nobody finds out until a player is stuck, because nobody playtests a game that took four seconds to write.</p></div>
+      <div class="card"><span class="n">WHO</span><h3>Someone with a game idea and no engine</h3><p>They ask a model to write it. They have no test suite, so the first sign of a fault is a game that crashes, hangs or quietly cheats.</p></div>
+      <div class="card"><span class="n">WHAT HAPPENED TO US</span><h3>Bad drafts look like good ones</h3><p>On build day one draft called <span class="mono">__import__</span>, one returned a board that was not a rectangle, and one model failed four attempts in a row. Another passed 13 of 13. You cannot tell which by reading.</p></div>
       <div class="card"><span class="n">WHY AN AGENT</span><h3>The playtest is the product</h3><p>Writing is one model call. Trust needs a loop: write, check the code, play full games through a verifier, send the failures back, and publish only what passes. <span id="forge-stat"></span></p></div>
     </div>
   </section>
