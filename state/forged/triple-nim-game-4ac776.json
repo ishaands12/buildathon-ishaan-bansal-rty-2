@@ -1,0 +1,121 @@
+{
+ "id": "triple-nim-game-4ac776",
+ "name": "Triple Nim Game",
+ "prompt": "Nim with three piles of 3, 5 and 7 stones against a random opponent. Whoever takes the last stone wins.",
+ "skill": "Nim is a classic mathematical game of strategy played with piles of stones.\nThe game starts with three piles containing 3, 5, and 7 stones respectively.\nPlayers take turns removing any positive number of stones from a single pile.\nIn this variant, the player who takes the very last stone wins the game.\nThe environment simulates an opponent who randomly picks a legal pile and takes a random positive number of stones from it.\nLegal moves are strings formatted as \"pile_index number\" (e.g. \"0 2\" to take 2 stones from pile 0).\nUse `legal_moves` to see all valid pile and quantity pairs.\nUse `simulate_move` to test moves and `rank_preview` to evaluate the resulting board state.\nA good move leaves the XOR sum (nim-sum) of the pile sizes at zero, or minimizes it to force a winning position.",
+ "attempts": [
+  {
+   "attempt": 1,
+   "model": "gemini-3.5-flash-lite",
+   "seconds": 3.4,
+   "lines": 98,
+   "checks": [
+    {
+     "name": "State has the public contract keys",
+     "ok": true,
+     "detail": "missing []"
+    },
+    {
+     "name": "State avoids reserved keys",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Grid is a rectangular 2D list",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "State is JSON-safe",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Opening offers legal string moves",
+     "ok": true,
+     "detail": "['0 1', '0 2', '0 3', '1 1', '1 2', '1 3']"
+    },
+    {
+     "name": "simulate_move returns resulting_state and reward_delta",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "simulate_move leaves the live game and RNG untouched",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Illegal moves raise ValueError",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "apply_move reports ok, new_state, and a consistent reward_delta",
+     "ok": true,
+     "detail": "{'ok': True, 'reward_delta': 0}"
+    },
+    {
+     "name": "move_count advances",
+     "ok": true,
+     "detail": "0 -> 2"
+    },
+    {
+     "name": "Three full harness games end within step_budget",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 100, 'moves': 5, 'rejected': 0, 'terminal': True, 'status': 'You won by taking the last stone!'}, {'seed': 1, 'score': -100, 'moves': 6, 'rejected': 0, 'terminal': True, 'status': 'Opponent took the last stone. You lost.'}, {'seed': 2, 'score': -100, 'moves': 10, 'rejected': 0,"
+    },
+    {
+     "name": "The verifier accepted every move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 100, 'moves': 5, 'rejected': 0, 'terminal': True, 'status': 'You won by taking the last stone!'}, {'seed': 1, 'score': -100, 'moves': 6, 'rejected': 0, 'terminal': True, 'status': 'Opponent took the last stone. You lost.'}, {'seed': 2, 'score': -100, 'moves': 10, 'rejected': 0,"
+    },
+    {
+     "name": "A repeated seed reproduces the same game",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Games last more than one move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 100, 'moves': 5, 'rejected': 0, 'terminal': True, 'status': 'You won by taking the last stone!'}, {'seed': 1, 'score': -100, 'moves': 6, 'rejected': 0, 'terminal': True, 'status': 'Opponent took the last stone. You lost.'}, {'seed': 2, 'score': -100, 'moves': 10, 'rejected': 0,"
+    },
+    {
+     "name": "playtest-summary",
+     "ok": true,
+     "detail": "[{\"seed\": 0, \"score\": 100, \"moves\": 5, \"rejected\": 0, \"terminal\": true, \"status\": \"You won by taking the last stone!\"}, {\"seed\": 1, \"score\": -100, \"moves\": 6, \"rejected\": 0, \"terminal\": true, \"status\": \"Opponent took the last stone. You lost.\"}, {\"seed\": 2, \"score\": -100, \"moves\": 10, \"rejected\": 0, \"terminal\": true, \"status\": \"Opponent took the last stone. You lost.\"}]"
+    }
+   ]
+  }
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "created": "2026-12-02T12:03:12Z",
+ "remix_of": null,
+ "playtest": [
+  {
+   "seed": 0,
+   "score": 100,
+   "moves": 5,
+   "rejected": 0,
+   "terminal": true,
+   "status": "You won by taking the last stone!"
+  },
+  {
+   "seed": 1,
+   "score": -100,
+   "moves": 6,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Opponent took the last stone. You lost."
+  },
+  {
+   "seed": 2,
+   "score": -100,
+   "moves": 10,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Opponent took the last stone. You lost."
+  }
+ ],
+ "lines": 98
+}

@@ -1,0 +1,10 @@
+.git
+.dippy
+.env
+.venv
+out
+__pycache__
+**/__pycache__
+.pytest_cache
+state/notes
+state/*.sqlite3*

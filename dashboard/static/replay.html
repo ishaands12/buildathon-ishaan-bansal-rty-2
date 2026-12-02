@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drizzy replay inspector</title>
+<style>body{background:#101316;color:#eee;font:16px system-ui;max-width:850px;margin:4rem auto;padding:0 1rem}a{color:#d0f882}pre{white-space:pre-wrap;background:#171c21;padding:1rem}input{width:100%}</style>
+<a href="/">Drizzy workspace</a><h1>Replay inspector</h1><p id="status">Loading run</p>
+<input id="frame" aria-label="Replay frame" type="range" min="0" value="0"><pre id="state"></pre>
+<script>
+const id = new URLSearchParams(location.search).get('run');
+const status = document.querySelector('#status');
+const frame = document.querySelector('#frame');
+async function load() {
+  if (!id) { status.textContent = 'Open a saved replay from the workspace.'; return; }
+  const response = await fetch('/api/v1/runs/' + encodeURIComponent(id));
+  if (!response.ok) { status.textContent = 'Replay unavailable.'; return; }
+  const run = await response.json();
+  const frames = run.events.filter(event => event.state);
+  const selectedId = Number(new URLSearchParams(location.search).get('event'));
+  const selected = run.events.find(event => event.id === selectedId);
+  const nearest = frames.findLastIndex(event => event.id <= selectedId);
+  frame.max = Math.max(0, frames.length - 1);
+  frame.value = Math.max(0, nearest);
+  function render() {
+    const event = frames[Number(frame.value)];
+    status.textContent = event ? run.game + ' · frame ' + (+frame.value + 1) + ' / ' + frames.length : 'No frames';
+    document.querySelector('#state').textContent = event ? JSON.stringify({
+      linked_event: selected, frame: event.state
+    }, null, 2) : '';
+  }
+  frame.oninput = render;
+  render();
+}
+load().catch(() => { status.textContent = 'Replay unavailable.'; });
+</script></html>
+<script src="/app.js"></script>

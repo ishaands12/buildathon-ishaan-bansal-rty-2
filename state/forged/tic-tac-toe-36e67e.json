@@ -1,0 +1,121 @@
+{
+ "id": "tic-tac-toe-36e67e",
+ "name": "Tic Tac Toe",
+ "prompt": "Tic-tac-toe on a 3\u00d73 board against a random opponent. Reject occupied squares; stop on three in a row or a draw.",
+ "skill": "Tic Tac Toe is a two-player game played on a 3x3 grid.\nYou play as 'X' and your opponent plays as 'O'.\nYour goal is to get three of your marks in a row (horizontally, vertically, or diagonally).\nLegal moves are strings representing empty grid coordinates, numbered 0 to 8 in row-major order (e.g., \"0\" to \"8\").\nUse legal_moves to get all currently available empty squares and simulate_move to test potential moves.\nA good move either immediately completes three-in-a-row to win, blocks the opponent from winning on their next turn, or takes the center/corner squares early to control the board.\nThe game ends when a player gets three in a row or the board is completely full (draw).",
+ "attempts": [
+  {
+   "attempt": 1,
+   "model": "gemini-3.5-flash-lite",
+   "seconds": 3.9,
+   "lines": 131,
+   "checks": [
+    {
+     "name": "State has the public contract keys",
+     "ok": true,
+     "detail": "missing []"
+    },
+    {
+     "name": "State avoids reserved keys",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Grid is a rectangular 2D list",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "State is JSON-safe",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Opening offers legal string moves",
+     "ok": true,
+     "detail": "['0', '1', '2', '3', '4', '5']"
+    },
+    {
+     "name": "simulate_move returns resulting_state and reward_delta",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "simulate_move leaves the live game and RNG untouched",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Illegal moves raise ValueError",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "apply_move reports ok, new_state, and a consistent reward_delta",
+     "ok": true,
+     "detail": "{'ok': True, 'reward_delta': 0}"
+    },
+    {
+     "name": "move_count advances",
+     "ok": true,
+     "detail": "0 -> 1"
+    },
+    {
+     "name": "Three full harness games end within step_budget",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 10, 'moves': 3, 'rejected': 0, 'terminal': True, 'status': 'You won!'}, {'seed': 1, 'score': 10, 'moves': 3, 'rejected': 0, 'terminal': True, 'status': 'You won!'}, {'seed': 2, 'score': 10, 'moves': 4, 'rejected': 0, 'terminal': True, 'status': 'You won!'}]"
+    },
+    {
+     "name": "The verifier accepted every move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 10, 'moves': 3, 'rejected': 0, 'terminal': True, 'status': 'You won!'}, {'seed': 1, 'score': 10, 'moves': 3, 'rejected': 0, 'terminal': True, 'status': 'You won!'}, {'seed': 2, 'score': 10, 'moves': 4, 'rejected': 0, 'terminal': True, 'status': 'You won!'}]"
+    },
+    {
+     "name": "A repeated seed reproduces the same game",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Games last more than one move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 10, 'moves': 3, 'rejected': 0, 'terminal': True, 'status': 'You won!'}, {'seed': 1, 'score': 10, 'moves': 3, 'rejected': 0, 'terminal': True, 'status': 'You won!'}, {'seed': 2, 'score': 10, 'moves': 4, 'rejected': 0, 'terminal': True, 'status': 'You won!'}]"
+    },
+    {
+     "name": "playtest-summary",
+     "ok": true,
+     "detail": "[{\"seed\": 0, \"score\": 10, \"moves\": 3, \"rejected\": 0, \"terminal\": true, \"status\": \"You won!\"}, {\"seed\": 1, \"score\": 10, \"moves\": 3, \"rejected\": 0, \"terminal\": true, \"status\": \"You won!\"}, {\"seed\": 2, \"score\": 10, \"moves\": 4, \"rejected\": 0, \"terminal\": true, \"status\": \"You won!\"}]"
+    }
+   ]
+  }
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "created": "2026-12-02T12:03:08Z",
+ "remix_of": null,
+ "playtest": [
+  {
+   "seed": 0,
+   "score": 10,
+   "moves": 3,
+   "rejected": 0,
+   "terminal": true,
+   "status": "You won!"
+  },
+  {
+   "seed": 1,
+   "score": 10,
+   "moves": 3,
+   "rejected": 0,
+   "terminal": true,
+   "status": "You won!"
+  },
+  {
+   "seed": 2,
+   "score": 10,
+   "moves": 4,
+   "rejected": 0,
+   "terminal": true,
+   "status": "You won!"
+  }
+ ],
+ "lines": 131
+}

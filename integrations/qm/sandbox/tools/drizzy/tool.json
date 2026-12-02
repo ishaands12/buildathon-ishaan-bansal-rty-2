@@ -1,0 +1,10 @@
+{
+  "id": "drizzy",
+  "label": "Drizzy games",
+  "advertise": "drizzy",
+  "approvals": [{"command": "say"}],
+  "install": {
+    "binary": "drizzy",
+    "files": [{"from":"drizzy", "to":"/usr/local/bin/drizzy", "mode":"0755"}]
+  }
+}

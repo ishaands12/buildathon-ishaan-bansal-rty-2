@@ -1,0 +1,7 @@
+.venv/
+.env
+.dippy
+__pycache__/
+.pytest_cache/
+out/
+state/workspace.sqlite3*

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge · Drizzy</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="dz">
+<main>
+  <div class="page-head">
+    <p class="eyebrow">Game Forge · builder agent</p>
+    <h1>Describe a game. <em>The harness builds it.</em></h1>
+    <p class="lede">A model writes the rules as a game adapter and a skill. Code guardrails inspect it. The unchanged harness playtests three full games in a sandboxed process. Failures go back to the model until it passes, then the game is published for anyone to play and remix.</p>
+  </div>
+
+  <div class="card">
+    <label class="eyebrow" for="prompt" id="prompt-label" style="display:block">Your game, in a sentence or two</label>
+    <textarea id="prompt" rows="3" maxlength="1200" placeholder="A lights-out puzzle on a 5×5 grid: pressing a cell toggles it and its neighbours. Win when every light is off."></textarea>
+    <div class="chips" id="examples" aria-label="Example prompts"></div>
+    <div class="row">
+      <button class="primary" id="build">Forge this game</button>
+      <span id="remix-note" class="muted"></span>
+      <span id="message" role="alert" style="color:var(--red)"></span>
+    </div>
+  </div>
+
+  <section class="block" id="build-view" hidden>
+    <h2 id="build-title">Building</h2>
+    <p class="sub" id="build-sub">Each stage reports what it found. A failed check sends the model back to rewrite.</p>
+    <ol class="pipe" id="pipe" style="padding:0">
+      <li data-stage="brief"><strong>Brief</strong><span>Content guardrails</span></li>
+      <li data-stage="write"><strong>Write</strong><span>Model writes adapter + skill</span></li>
+      <li data-stage="guardrails"><strong>Code guardrails</strong><span>Import allowlist, no I/O</span></li>
+      <li data-stage="playtest"><strong>Playtest</strong><span>Harness plays 3 full games</span></li>
+      <li data-stage="publish"><strong>Publish</strong><span>Play it, remix it</span></li>
+    </ol>
+    <div class="card"><div class="log" id="log" aria-live="polite"></div></div>
+    <div id="result" style="margin-top:14px"></div>
+  </section>
+
+  <section class="block">
+    <h2>Forged games</h2>
+    <p class="sub">Every game here was written by the builder agent and passed its playtest. Each one runs on the same loop, verifier, and memory as 2048.</p>
+    <div class="grid g3" id="library"><p class="muted">Loading</p></div>
+  </section>
+</main>
+<footer class="dz-foot">Forged code runs only after a static allowlist check and a time-limited playtest in a separate process. roadtoycmu</footer>
+<script src="/app.js"></script>
+<script>
+const {el, get, post} = dz;
+const $ = id => document.getElementById(id);
+const examples = [
+  'Tic-tac-toe on a 3×3 board against a random opponent. Reject occupied squares; stop on three in a row or a draw.',
+  'A lights-out puzzle on a 5×5 grid: pressing a cell toggles it and its neighbours. Win when all lights are off. Cap at 40 presses.',
+  'Nim with three piles of 3, 5 and 7 stones against a random opponent. Whoever takes the last stone wins.',
+  'A sliding 8-puzzle on a 3×3 grid. Score rises as more tiles reach their home position. Cap at 60 moves.',
+  'A treasure hunt on a 6×6 grid: move up, down, left or right for 30 steps and collect coins; stepping on a trap costs points.',
+];
+for (const text of examples) $('examples').append(el('button', {onclick: () => { $('prompt').value = text; $('prompt').focus(); }}, text.split(/[.:]/)[0]));
+const remixOf = new URLSearchParams(location.search).get('remix');
+if (remixOf) {
+  $('prompt-label').textContent = 'Describe the change you want';
+  $('prompt').placeholder = 'Make the board 4×4 and require four in a row.';
+  $('build').textContent = 'Forge the remix';
+  $('remix-note').textContent = 'Remixing ' + remixOf;
+}
+function paint(job) {
+  const latest = {};
+  for (const step of job.steps) latest[step.stage] = step.status;
+  for (const item of $('pipe').children) item.dataset.s = latest[item.dataset.stage] || '';
+  const log = $('log');
+  for (const step of job.steps.slice(log.children.length)) {
+    log.append(el('div', {}, el('span', {class: 't'}, step.at.toFixed(1) + 's'), el('b', {}, step.stage),
+      el('span', {data: {s: step.status}}, step.status), el('span', {}, step.detail)));
+    log.scrollTop = log.scrollHeight;
+  }
+}
+async function showResult(job) {
+  const box = $('result');
+  if (job.status === 'failed') {
+    $('build-title').textContent = 'Nothing was published';
+    box.replaceChildren(el('p', {class: 'note'}, job.error));
+    return;
+  }
+  const game = await get('/api/v1/games/' + job.game);
+  $('build-title').textContent = game.name + ' is live';
+  const rows = game.playtest.map(item => el('tr', {}, el('td', {class: 'num'}, String(item.seed)), el('td', {class: 'num'}, String(item.score)),
+    el('td', {class: 'num'}, String(item.moves)), el('td', {}, item.status || 'finished')));
+  box.replaceChildren(el('div', {class: 'grid g2'},
+    el('div', {class: 'card'}, el('p', {class: 'eyebrow'}, 'Playtest · run by the harness'),
+      el('table', {}, el('tr', {}, el('th', {class: 'num'}, 'Seed'), el('th', {class: 'num'}, 'Score'), el('th', {class: 'num'}, 'Moves'), el('th', {}, 'Ending')), ...rows),
+      el('p', {}, `${game.attempts} attempt${game.attempts > 1 ? 's' : ''} · ${game.lines} lines · written by ${game.model}`),
+      el('div', {class: 'row', style: 'margin-top:14px'}, el('a', {class: 'btn primary', href: '/play?game=' + game.id}, 'Play it live →'),
+        el('a', {class: 'btn', href: '/forge?remix=' + game.id}, 'Remix'))),
+    el('div', {class: 'card'}, el('p', {class: 'eyebrow'}, 'Skill the agent loads'), el('pre', {style: 'white-space:pre-wrap;max-height:240px'}, game.skill))),
+    el('details', {style: 'margin-top:14px'}, el('summary', {class: 'muted', style: 'cursor:pointer'}, 'View the adapter the model wrote'), el('pre', {style: 'margin-top:10px'}, game.code)));
+  library();
+}
+async function watch(id) {
+  const job = await get('/api/v1/forge/' + id);
+  paint(job);
+  if (job.status === 'running') return setTimeout(() => watch(id).catch(fail), 600);
+  $('build').disabled = false;
+  showResult(job).catch(fail);
+}
+function fail(error) { $('message').textContent = error.message; $('build').disabled = false; }
+$('build').onclick = async () => {
+  $('message').textContent = '';
+  const prompt = $('prompt').value.trim();
+  if (prompt.length < 12) return fail(Error('Describe the game in at least 12 characters.'));
+  $('build').disabled = true;
+  $('log').replaceChildren(); $('result').replaceChildren();
+  $('build-title').textContent = 'Building';
+  $('build-view').hidden = false;
+  try {
+    const job = await post('/api/v1/forge', {prompt, remix_of: remixOf});
+    $('build-view').scrollIntoView({block: 'start'});
+    watch(job.id).catch(fail);
+  } catch (error) { fail(error); }
+};
+async function library() {
+  const games = (await get('/api/v1/games')).filter(game => game.forged).reverse();
+  if (!games.length) return $('library').replaceChildren(el('p', {class: 'muted'}, 'No forged games yet. Yours will be the first.'));
+  $('library').replaceChildren(...games.map(game => el('div', {class: 'card'},
+    el('div', {class: 'row'}, el('span', {class: 'tag lime'}, 'forged'), game.remix_of ? el('span', {class: 'tag amber'}, 'remix') : null),
+    el('h3', {style: 'margin-top:10px'}, game.name), el('p', {}, game.prompt.slice(0, 150)),
+    el('p', {class: 'mono'}, `${game.attempts} attempt${game.attempts > 1 ? 's' : ''} · ${game.lines} lines`),
+    el('div', {class: 'row', style: 'margin-top:12px'}, el('a', {class: 'btn primary', href: '/play?game=' + game.id}, 'Play'),
+      el('a', {class: 'btn', href: '/forge?remix=' + game.id}, 'Remix'), el('a', {class: 'btn', href: '/games?game=' + game.id}, 'Code')))));
+}
+library().catch(fail);
+</script>
+</body>
+</html>

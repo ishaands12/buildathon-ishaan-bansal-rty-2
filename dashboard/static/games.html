@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games · Drizzy</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="dz">
+<main>
+  <div class="page-head">
+    <p class="eyebrow">Game library</p>
+    <h1>One harness. <em id="count">Many</em> games.</h1>
+    <p class="lede">A game is an adapter plus a skill. The adapter owns the rules. The skill tells the agent how to use the tools. Nothing here required a change to the harness core.</p>
+  </div>
+  <div class="grid g3" id="cards"><p class="muted">Loading</p></div>
+  <section class="block" id="detail" hidden>
+    <div class="row" style="justify-content:space-between"><h2 id="d-name"></h2>
+      <div class="row"><a class="btn primary" id="d-play">Play</a><a class="btn" id="d-remix">Remix in Forge</a></div></div>
+    <p class="sub" id="d-sub"></p>
+    <div class="grid g2">
+      <div><p class="eyebrow">Skill · what the agent reads</p><pre id="d-skill" style="white-space:pre-wrap"></pre>
+        <div id="d-log" style="margin-top:14px"></div></div>
+      <div><p class="eyebrow">Adapter · the rules</p><pre id="d-code"></pre></div>
+    </div>
+  </section>
+</main>
+<footer class="dz-foot">Adapters implement games/base.py: get_state, legal_moves, apply_move, simulate_move. roadtoycmu</footer>
+<script src="/app.js"></script>
+<script>
+const {el, get} = dz;
+const $ = id => document.getElementById(id);
+async function open(id, scroll = true) {
+  const game = await get('/api/v1/games/' + encodeURIComponent(id));
+  $('detail').hidden = false;
+  $('d-name').textContent = game.name;
+  $('d-sub').textContent = game.forged
+    ? `Forged from: “${game.prompt}” · ${game.model} · ${game.attempts} attempt${game.attempts > 1 ? 's' : ''}`
+    : `Built-in adapter · ${game.lines} lines · step budget ${game.step_budget}`;
+  $('d-play').href = '/play?game=' + game.id;
+  $('d-remix').href = '/forge?remix=' + game.id;
+  $('d-skill').textContent = game.skill || 'No skill text.';
+  $('d-code').textContent = game.code;
+  const log = game.attempt_log.map(item => el('tr', {}, el('td', {class: 'num'}, String(item.attempt)),
+    el('td', {}, item.failure ? el('span', {class: 'tag red'}, 'rejected') : el('span', {class: 'tag lime'}, 'passed')),
+    el('td', {}, item.failure || `${item.checks.length - 1} playtest checks passed`)));
+  $('d-log').replaceChildren(...(log.length ? [el('p', {class: 'eyebrow'}, 'Build log'), el('table', {}, ...log)] : []));
+  if (scroll) $('detail').scrollIntoView({block: 'start'});
+}
+get('/api/v1/games').then(games => {
+  $('count').textContent = games.length;
+  $('cards').replaceChildren(...games.map(game => el('div', {class: 'card'},
+    el('div', {class: 'row'}, el('span', {class: 'tag ' + (game.forged ? 'lime' : '')}, game.forged ? 'forged' : 'built-in'),
+      game.remix_of ? el('span', {class: 'tag amber'}, 'remix') : null),
+    el('h3', {style: 'margin-top:10px'}, game.name),
+    el('p', {}, (game.forged ? game.prompt : game.skill.replace(/^#.*\n/, '')).slice(0, 130)),
+    el('p', {class: 'mono'}, `${game.lines} lines · budget ${game.step_budget}`),
+    el('div', {class: 'row', style: 'margin-top:12px'}, el('a', {class: 'btn primary', href: '/play?game=' + game.id}, 'Play'),
+      el('button', {onclick: () => open(game.id)}, 'Skill + code')))));
+  const wanted = new URLSearchParams(location.search).get('game');
+  if (wanted) open(wanted);
+});
+</script>
+</body>
+</html>

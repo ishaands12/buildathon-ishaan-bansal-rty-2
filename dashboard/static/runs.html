@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runs · Drizzy</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="dz">
+<main>
+  <div class="page-head">
+    <p class="eyebrow">Run archive</p>
+    <h1>Every run leaves <em>a trace.</em></h1>
+    <p class="lede">Each saved run keeps its full event stream: tool calls, lookahead, rejections, verification, strategy changes and recovery. Open one to see the summary, then replay it with its logs and cross-chat.</p>
+  </div>
+  <div class="grid g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)">
+    <div class="card"><p class="eyebrow">Latest 40 runs</p><table id="list"><tr><td class="muted">Loading</td></tr></table></div>
+    <div class="card" id="detail"><p class="eyebrow">Run summary</p><p class="muted">Select a run.</p></div>
+  </div>
+</main>
+<footer class="dz-foot">GET /api/v1/runs · GET /api/v1/runs/{id} · WS /api/v1/events · roadtoycmu</footer>
+<script src="/app.js"></script>
+<script>
+const {el, get} = dz;
+const $ = id => document.getElementById(id);
+const tone = {finished: 'lime', capped: 'amber', stopped: '', failed: 'red'};
+async function open(id) {
+  const run = await get('/api/v1/runs/' + id);
+  const count = {};
+  for (const event of run.events) count[event.type] = (count[event.type] || 0) + 1;
+  const end = [...run.events].reverse().find(event => event.type === 'RUN_END') || {};
+  const state = end.state || {};
+  const incidents = run.events.filter(event => ['ERROR', 'VERIFY_FAIL', 'STRATEGY', 'RECOVERY', 'POLICY_DECISION'].includes(event.type)).slice(0, 14);
+  const grid = state.grid || state.board;
+  $('detail').replaceChildren(
+    el('p', {class: 'eyebrow'}, 'Run summary'),
+    el('div', {class: 'row', style: 'justify-content:space-between'}, el('h2', {}, run.game), el('span', {class: 'tag ' + (tone[run.status] || '')}, run.status)),
+    el('div', {class: 'grid g4', style: 'margin:16px 0'},
+      el('div', {class: 'stat', style: 'font-size:28px'}, String(state.score ?? '–'), el('small', {}, 'score')),
+      el('div', {class: 'stat', style: 'font-size:28px'}, String(state.move_count ?? '–'), el('small', {}, 'moves')),
+      el('div', {class: 'stat', style: 'font-size:28px'}, String((count.ERROR || 0) + (count.VERIFY_FAIL || 0)), el('small', {}, 'rejections')),
+      el('div', {class: 'stat', style: 'font-size:28px'}, String(count.RECOVERY || 0), el('small', {}, 'recoveries'))),
+    grid ? dz.miniGrid(grid) : el('span'),
+    el('p', {class: 'mono muted', style: 'margin:14px 0 6px'}, `${run.events.length} events · ${count.TOOL_CALL || 0} tool calls · ${count.LOOKAHEAD || 0} lookaheads · ${count.MOVE_VERIFIED || 0} verified moves`),
+    incidents.length ? el('table', {}, el('tr', {}, el('th', {}, '#'), el('th', {}, 'Event'), el('th', {}, 'Detail')),
+      ...incidents.map(event => el('tr', {}, el('td', {class: 'num'}, el('a', {href: `/play?run=${run.id}&event=${event.id}`}, String(event.id))),
+        el('td', {class: 'mono'}, event.type), el('td', {}, (event.hint || event.note || '').slice(0, 110))))) : el('p', {class: 'muted'}, 'No rejections or strategy changes in this run.'),
+    el('div', {class: 'row', style: 'margin-top:16px'}, el('a', {class: 'btn primary', href: '/play?run=' + run.id}, 'Open with logs + cross-chat'),
+      el('a', {class: 'btn', href: '/replay?run=' + run.id}, 'Replay inspector')));
+}
+get('/api/v1/runs').then(runs => {
+  if (!runs.length) return $('list').replaceChildren(el('tr', {}, el('td', {class: 'muted'}, 'No runs yet. '), el('td', {}, el('a', {href: '/play'}, 'Start one →'))));
+  $('list').replaceChildren(el('tr', {}, el('th', {}, 'Game'), el('th', {}, 'Status'), el('th', {}, 'Run')),
+    ...runs.map(run => el('tr', {style: 'cursor:pointer', onclick: () => open(run.id)}, el('td', {}, run.game),
+      el('td', {}, el('span', {class: 'tag ' + (tone[run.status] || '')}, run.status)), el('td', {class: 'mono'}, el('a', {href: '#', onclick: event => event.preventDefault()}, run.id.slice(0, 8))))));
+  open(new URLSearchParams(location.search).get('run') || runs[0].id);
+});
+</script>
+</body>
+</html>

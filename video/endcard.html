@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Drizzy · Results</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101316;color:#f4f2ea;font:20px system-ui,sans-serif}
+main{height:100vh;display:grid;align-content:center;gap:18px;padding:75px 108px}
+h1,p{margin:0}h1{font-size:78px;letter-spacing:-.075em;line-height:1.1}
+.accent{color:#d0f882;font:16px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em}
+table{border-collapse:collapse;text-align:right;background:#171c21;border-radius:10px;overflow:hidden}
+th,td{padding:14px 16px;border-bottom:1px solid #303740}th{text-align:right;color:#abb8c5;font-size:16px}
+td:first-child,th:first-child{text-align:left}tr:last-child td{color:#d0f882}
+#method{color:#a8b2bf;font-size:15px;max-width:950px}.next{margin-top:9px;font-size:24px}
+</style>
+<main>
+  <p class="accent">Drizzy · RTY Buildathon #2</p>
+  <h1>A harness for harnesses.</h1>
+  <table>
+    <thead><tr><th>Ten paired 2048 seeds</th><th>Average score</th><th>Illegal moves</th><th>Recoveries</th></tr></thead>
+    <tbody id="results"></tbody>
+  </table>
+  <p id="method"></p>
+  <p class="next">chess drops in next.</p>
+</main>
+<script>
+window.showResults = data => {
+  const number = new Intl.NumberFormat('en-US', {minimumFractionDigits:1});
+  for (const [label, value] of [['Bare model', data.bare.summary], ['Model + harness', data.harnessed.summary]]) {
+    const row = document.getElementById('results').insertRow();
+    for (const valueText of [label, number.format(value.avg_score), value.illegal_moves, value.recoveries]) {
+      row.insertCell().textContent = valueText;
+    }
+  }
+  document.getElementById('method').textContent =
+    data.model + ' · one plan per seed · no injected failures in this comparison';
+};
+window.seek = () => {};
+</script>
+</html>

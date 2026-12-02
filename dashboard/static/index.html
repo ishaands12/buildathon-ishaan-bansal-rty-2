@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play · Drizzy</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1014;--panel:#141a21;--line:#27323f;--paper:#eef2f8;--muted:#a5b4c6;--lime:#9adecc;--gray:#c2cddd;--blue:#92bfff;--red:#ff8787;--yellow:#ffe09a;--green:#9beeb7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--paper);font:14px/1.5 "Instrument Sans","Avenir Next", "Segoe UI", sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Avenir Next",sans-serif}
+main{max-width:1550px;margin:auto;padding:26px 24px}
+header,.bar,.panel-header,.actions,.stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.panel-header{justify-content:space-between}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,4vw,43px);letter-spacing:-.05em;line-height:1.1;font-weight:750}
+h2{font-size:18px;letter-spacing:-.025em}
+.kicker,.label{font:11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--muted)}
+.kicker{color:var(--lime);margin-bottom:7px}
+#status{color:var(--muted);font:13px ui-monospace,monospace}
+button,select{border:1px solid var(--line);border-radius:7px;padding:9px 12px;background:#222a31;color:var(--paper);font:inherit}
+button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
+#start{background:var(--lime);border-color:var(--lime);color:#122621;font-weight:750}
+.event time{display:block;color:var(--muted);font-size:9px;font-variant-numeric:tabular-nums}
+.log-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:10px 0 4px}
+.log-toolbar input,.log-toolbar select{padding:6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--paper);min-width:0;font:12px ui-monospace,monospace}
+#log-search{flex:1;min-width:100px}
+.log-toolbar label{color:var(--muted);font-size:11px;white-space:nowrap}
+.component-count{margin-left:4px;opacity:.75;font-size:9px}
+.component-filters button{position:relative;overflow:hidden}
+.component-filters button::after{position:absolute;content:"";height:2px;bottom:0;left:0;width:var(--activity,0%);background:var(--lime);opacity:.65}
+.learning-rows{display:grid;gap:5px;color:var(--muted);font:12px ui-monospace,monospace}
+.learning-rows a{margin-right:6px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.bar{margin:25px 0 17px;padding:9px 0;border-block:1px solid var(--line)}
+.bar span{color:var(--muted);font:12px ui-monospace,monospace}
+.bar .connector{color:var(--lime)}
+.workspace{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) minmax(0,.85fr);gap:14px}
+.component-filters{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.component-filters button{font:11px ui-monospace,monospace;padding:5px 7px}
+.component-filters button[aria-pressed="true"]{color:var(--lime);border-color:var(--lime)}
+.component-name{display:block;color:var(--muted);font-size:10px}
+.event[hidden]{display:none}.event.focused{outline:1px solid var(--lime)}
+.chat-panel{display:flex;flex-direction:column}
+#thread-status{margin-top:8px;color:var(--muted)}
+#thread{list-style:none;max-height:320px;min-height:110px;overflow:auto;padding:0;margin:8px 0 14px}
+#thread li{padding:7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#thread strong{color:var(--lime);display:block}
+#thread a{color:var(--blue)}
+#chat{margin-top:auto}
+#chat label{display:block;color:var(--muted);font-size:12px}
+#chat input{width:100%;padding:7px;margin:4px 0 7px;background:var(--bg);color:var(--paper);border:1px solid var(--line);border-radius:5px}
+@media(max-width:1020px){
+  .workspace{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  .board-panel{grid-column:1/-1}
+}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.stats{gap:22px;margin:12px 0}
+.stats strong{display:block;font:700 24px ui-monospace,monospace}
+#board{display:grid;gap:7px;min-height:180px;max-width:315px;margin:auto}
+#board.tiles{grid-template-columns:repeat(4,1fr)}
+#board.letters{grid-template-columns:repeat(5,1fr)}
+.tile{display:grid;place-items:center;aspect-ratio:1;border-radius:7px;background:#242d36;color:#fff;font:750 clamp(18px,4.8vw,36px) ui-monospace,monospace}
+.tile[data-level="1"],.tile[data-level="2"]{background:#344759}
+.tile[data-level="3"],.tile[data-level="4"]{background:#476b83}
+.tile[data-level="5"],.tile[data-level="6"]{background:#665996}
+.tile[data-level="7"],.tile[data-level="8"]{background:#794b96}
+.tile[data-level="9"],.tile[data-level="10"],.tile[data-level="11"]{background:#b3dd73;color:#162410}
+.letter{background:#21272f;border:1px solid #34404c;aspect-ratio:1.35}
+.letter[data-mark="green"]{background:#356348;border-color:#50936b}
+.letter[data-mark="yellow"]{background:#80612c;border-color:#bc9149}
+.letter[data-mark="gray"]{background:#363d45}
+#board.grid{grid-template-columns:repeat(var(--columns),1fr)}
+.tile[data-player="1"]{background:#47789b}.tile[data-player="2"]{background:#a65d52}
+#board.rooms{grid-template-columns:repeat(2,1fr)}
+.room{border:1px solid var(--line);padding:10px;border-radius:5px}
+.room.active{background:#39462b;color:var(--lime)}
+.studio{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.studio pre{white-space:pre-wrap;color:var(--muted)}
+.studio input,.studio textarea{width:100%;padding:8px;margin:7px 0;background:#101316;color:var(--paper);border:1px solid var(--line)}
+.studio a{color:var(--lime)}.studio details{margin-top:12px}.studio ul{padding-left:21px}
+@media(max-width:730px){.studio{grid-template-columns:1fr}}
+#note{margin-top:12px;min-height:52px;color:#eee1b9;font-size:13px;white-space:pre-wrap}
+#feed{height:380px;overflow:auto;scrollbar-color:#555 #232930;padding-right:4px;margin-top:10px}
+.event{display:grid;grid-template-columns:56px 105px minmax(0,1fr);gap:6px;align-items:start;padding:7px 1px;border-bottom:1px solid #29313a;font:11px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+.event a{color:inherit}.event .id{color:var(--muted)}.event .kind{color:var(--event,var(--gray))}
+.event[data-kind="LOOKAHEAD"]{--event:var(--blue)}
+.event[data-kind="ERROR"],.event[data-kind="VERIFY_FAIL"]{--event:var(--red)}
+.event[data-kind="STRATEGY"]{--event:var(--yellow)}
+.event[data-kind="RECOVERY"]{--event:var(--green)}
+.event[data-kind="SCORE"]{--event:var(--lime)}
+.event:target{outline:1px solid var(--event)}
+#incident{min-height:28px;color:var(--muted);font:12px/1.5 ui-monospace,monospace;margin-top:10px}
+#incident:has(a){border-left:2px solid var(--green);padding:7px 10px;background:#202830}
+#incident p{margin:2px 0}#incident a{color:var(--red)}
+#incident .intervention a{color:var(--yellow)}#incident .resolved a{color:var(--green)}
+#message{min-height:1.4em;color:var(--red);margin-top:6px}
+@media(max-width:730px){main{padding:24px 16px}.workspace{grid-template-columns:1fr}.event{grid-template-columns:35px 100px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><p class="kicker">Live run</p><h1>Harness telemetry</h1></div>
+    <div class="actions"><label class="label" for="game">Game</label><select id="game"></select><button id="start">Run game</button><button id="proof">Run error demo</button><button id="stop" disabled>Stop</button></div>
+  </header>
+  <div class="bar"><span>Skill</span><span class="connector">→</span><span>Tools</span><span class="connector">→</span><span>Guardrails</span><span class="connector">→</span><span>Verify</span><span class="connector">→</span><span>Memory</span></div>
+  <section class="workspace">
+    <article class="panel board-panel">
+      <div class="panel-header"><h2 id="board-title">Board</h2><span id="status" role="status">Connecting</span></div>
+      <div class="stats"><div><span class="label">Score</span><strong id="score">0</strong></div><div><span class="label">Moves</span><strong id="moves">0</strong></div></div>
+      <div id="board" aria-label="Game board"></div>
+      <p class="label" style="margin-top:14px">Strategy note</p><p id="note">No strategy note loaded.</p>
+    </article>
+    <article class="panel">
+      <div class="panel-header"><h2>Component logs</h2><span id="trace-mode" class="label">Live trace</span></div>
+      <div class="component-filters" id="component-filters" role="group" aria-label="Filter component logs"></div>
+      <div class="log-toolbar">
+        <input id="log-search" type="search" aria-label="Search component logs" placeholder="Search event, component, or move">
+        <select id="log-level" aria-label="Log severity"><option value="all">All levels</option><option>info</option><option>debug</option><option>warning</option><option>error</option></select>
+        <label><input id="follow-feed" type="checkbox" checked> Follow</label>
+      </div>
+      <div id="incident" aria-live="polite"></div>
+      <div id="feed" tabindex="0" aria-label="Scrollable event feed"></div>
+    </article>
+    <article class="panel chat-panel"><h2>Cross-chat</h2><p id="thread-status">Start or select a run.</p><ul id="thread" aria-live="polite"></ul>
+      <form id="chat"><label for="chat-text">Message</label><input id="chat-text" required maxlength="800"><label for="chat-event">Linked event ID (optional)</label><input id="chat-event" type="number" min="1"><button>Send</button></form>
+    </article>
+  </section>
+  <p id="message" role="alert"></p>
+  <section class="studio">
+    <article class="panel"><h2>Builder tools</h2><p><a href="/docs">Versioned API</a> · <a id="replay-link" href="/replay">Replay inspector</a></p>
+      <label for="run-history">Saved runs</label> <select id="run-history"><option value="">Select a run</option></select>
+      <h3>Learning gate</h3><pre id="learning">No trial displayed.</pre><div id="learning-evidence" class="learning-rows"></div><button id="rollback" disabled>Roll back policy</button>
+      <details><summary>Quest Studio</summary><p>Compose a graph of rooms, locked paths, keys, and energy costs.</p>
+      <button id="load-blueprint">Load example</button><button id="remix-quest">Remix selected run</button><textarea id="blueprint" rows="10" aria-label="Quest blueprint JSON"></textarea><button id="test-quest">Run blueprint</button></details>
+    </article>
+  </section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const feed = el('feed');
+const incident = el('incident');
+const controls = [el('start'), el('proof')];
+let recentEvents = new Map();
+let follow = true;
+let selectedComponent = 'All';
+let archivedRun = new URLSearchParams(location.search).get('run') || '';
+let counts = new Map();
+let freshView = false;
+let nextSeed = null;
+const components = ['All','Skill','Loop','Tools','Guardrails','Verifier','Memory','Coach'];
+const componentByKind = {
+  SKILL_LOADED:'Skill', TOOL_CALL:'Tools', LOOKAHEAD:'Tools', ERROR:'Guardrails',
+  VERIFY_FAIL:'Verifier', MOVE_VERIFIED:'Verifier', STRATEGY:'Memory', MEMORY_LOADED:'Memory',
+  BUDGET:'Guardrails', CRITIC:'Coach', RECOVERY:'Coach', POLICY_TRIAL:'Coach', POLICY_DECISION:'Coach'
+};
+function updateCounts() {
+  const total = recentEvents.size;
+  for (const button of el('component-filters').children) {
+    const component = button.dataset.componentFilter;
+    const count = component === 'All' ? total : counts.get(component) || 0;
+    const label = button.querySelector('small');
+    if (label.textContent !== String(count)) label.textContent = count;
+    button.style.setProperty('--activity', (total ? 100 * count / total : 0) + '%');
+  }
+}
+function matches(row) {
+  const query = el('log-search').value.trim().toLowerCase();
+  const level = el('log-level').value;
+  return (selectedComponent === 'All' || selectedComponent === row.dataset.component)
+    && (level === 'all' || level === row.dataset.level)
+    && (!query || row.textContent.toLowerCase().includes(query));
+}
+function filterComponent(component) {
+  selectedComponent = component;
+  for (const button of el('component-filters').children) {
+    button.setAttribute('aria-pressed', String(button.dataset.componentFilter === component));
+  }
+  for (const row of feed.children) row.hidden = !matches(row);
+  if (follow) feed.scrollTop = feed.scrollHeight;
+}
+for (const component of components) {
+  const button = document.createElement('button');
+  button.dataset.componentFilter = component;
+  button.textContent = component;
+  const count = document.createElement('small');
+  count.className = 'component-count';
+  count.textContent = '0';
+  count.setAttribute('aria-hidden', 'true');
+  button.append(count);
+  button.setAttribute('aria-pressed', String(component === 'All'));
+  button.onclick = () => filterComponent(component);
+  el('component-filters').append(button);
+}
+el('log-search').oninput = () => filterComponent(selectedComponent);
+el('log-level').onchange = () => filterComponent(selectedComponent);
+el('follow-feed').onchange = () => {
+  follow = el('follow-feed').checked;
+  if (follow) feed.scrollTop = feed.scrollHeight;
+};
+function focusEvent(id) {
+  const row = el('event-' + id);
+  if (!row) return false;
+  if (row.hidden) {
+    el('log-search').value = '';
+    el('log-level').value = 'all';
+    filterComponent('All');
+  }
+  feed.querySelector('.focused')?.classList.remove('focused');
+  row.classList.add('focused');
+  follow = false;
+  el('follow-feed').checked = false;
+  feed.scrollTop += row.getBoundingClientRect().top - feed.getBoundingClientRect().top;
+  el('chat-event').value = id;
+  return true;
+}
+function resetTrace() {
+  feed.replaceChildren();
+  incident.replaceChildren();
+  recentEvents = new Map();
+  counts = new Map();
+  updateCounts();
+  follow = true;
+  el('follow-feed').checked = true;
+}
+function render(state) {
+  if (!state) return;
+  el('board-title').textContent = state.game + ' board';
+  el('score').textContent = state.score;
+  el('moves').textContent = state.move_count;
+  el('note').textContent = state.strategy_note || 'No strategy note loaded.';
+  if (state.status) el('board-title').textContent = state.game + ' · ' + state.status;
+  const board = el('board');
+  board.className = state.board ? 'tiles' : 'letters';
+  board.replaceChildren();
+  if (state.grid) {
+    board.className = 'grid';
+    board.style.setProperty('--columns', state.grid[0].length);
+    for (const value of state.grid.flat()) {
+      const cell = document.createElement('div');
+      cell.className = 'tile';
+      if (state.player) cell.dataset.player = value;
+      cell.textContent = state.player ? (value ? '●' : '') : (value === null ? '·' : value);
+      if (!state.player && String(value).length > 2) cell.style.fontSize = '15px';
+      if (!state.player && value !== '' && value !== 0 && value !== null) cell.dataset.level = 3;
+      board.append(cell);
+    }
+  }
+  if (state.rooms) {
+    board.className = 'rooms';
+    el('board-title').textContent = state.title + ' · energy ' + state.energy;
+    for (const name of state.rooms) {
+      const cell = document.createElement('div');
+      cell.className = 'room' + (name === state.room ? ' active' : '');
+      cell.textContent = name;
+      board.append(cell);
+    }
+    const keys = document.createElement('p');
+    keys.textContent = 'Keys: ' + (state.keys.join(', ') || 'none') +
+      (state.objectives?.length ? ' · Exit needs ' + state.objectives.join(', ') : '');
+    board.append(keys);
+  }
+  if (state.feedback) {
+    for (let index = 0; index < 6; index++) {
+      const row = state.feedback[index];
+      for (let column = 0; column < 5; column++) {
+        const cell = document.createElement('div');
+        cell.className = 'tile letter';
+        if (row) {
+          cell.textContent = row.guess[column].toUpperCase();
+          cell.dataset.mark = row.marks[column];
+          cell.setAttribute('aria-label', cell.textContent + ' ' + row.marks[column]);
+        }
+        board.append(cell);
+      }
+    }
+    el('board-title').textContent = state.game + ' board · ' + state.candidate_count + ' candidates left';
+  }
+  for (const value of (state.board || []).flat()) {
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.dataset.level = value ? Math.log2(value) : 0;
+    tile.textContent = value || '';
+    board.append(tile);
+  }
+}
+function summary(event) {
+  switch (event.type) {
+    case 'TOOL_CALL': return event.tool + (event.move ? '(' + event.move + ')' : '()');
+    case 'LOOKAHEAD': return event.move + ' · expected gain ' + event.preview.reward_delta;
+    case 'SCORE': return event.move + ' · +' + event.delta + ' · score ' + event.state.score;
+    case 'ERROR':
+    case 'VERIFY_FAIL': return [event.error_type, event.move, event.hint].filter(Boolean).join(' · ');
+    case 'STRATEGY': return event.note;
+    case 'RECOVERY': return event.hint;
+    case 'RUN_START': return event.state.game + ' · fresh run';
+    case 'RUN_END': return event.stopped_by_user ? 'Stopped by user' : (event.terminal ? 'Game finished' : 'Run stopped');
+    default: return event.hint || '';
+  }
+}
+function link(id, label) {
+  const anchor = document.createElement('a');
+  anchor.href = '#event-' + id;
+  anchor.textContent = label || '#' + id;
+  anchor.onclick = event => { if (focusEvent(id)) event.preventDefault(); };
+  return anchor;
+}
+function receive(event, replay = false) {
+  if (!replay) window.dispatchEvent(new CustomEvent('drizzy:event', {detail:event}));
+  if (event.type === 'CHAT_MESSAGE' || (!replay && archivedRun)) return;
+  if (freshView && !replay) return;
+  if (event.type === 'WORKSPACE_READY') return;
+  if (event.type === 'RUN_START') {
+    if (!replay) {
+      el('status').textContent = 'Playing';
+      controls.forEach(button => button.disabled = true);
+      el('stop').disabled = false;
+    }
+    resetTrace();
+  }
+  render(event.state);
+  if (event.type === 'STRATEGY') el('note').textContent = event.note;
+  const row = document.createElement('div');
+  row.id = 'event-' + event.id;
+  row.dataset.kind = event.type;
+  row.dataset.component = event.component || componentByKind[event.type] || 'Loop';
+  row.dataset.level = event.level || (['ERROR','VERIFY_FAIL'].includes(event.type) ? 'error' : 'info');
+  row.className = 'event';
+  const id = link(event.id);
+  id.className = 'id';
+  const identity = document.createElement('span');
+  identity.append(id);
+  if (event.timestamp) {
+    const time = document.createElement('time');
+    time.dateTime = event.timestamp;
+    time.title = event.timestamp;
+    time.textContent = event.timestamp.slice(11, 19);
+    identity.append(time);
+  }
+  const kind = document.createElement('strong');
+  kind.className = 'kind';
+  kind.textContent = event.type;
+  const component = document.createElement('small');
+  component.className = 'component-name';
+  component.textContent = row.dataset.component;
+  kind.append(component);
+  const detail = document.createElement('span');
+  detail.textContent = summary(event);
+  if (event.related_ids?.length) {
+    detail.append(' · ');
+    event.related_ids.forEach(ref => detail.append(link(ref), ' '));
+  }
+  row.append(identity, kind, detail);
+  row.hidden = !matches(row);
+  feed.append(row);
+  recentEvents.set(event.id, {event, detail});
+  counts.set(row.dataset.component, (counts.get(row.dataset.component) || 0) + 1);
+  updateCounts();
+  if (event.type === 'RECOVERY' && event.related_ids?.length) {
+    const cause = event.error_id;
+    const error = recentEvents.get(cause);
+    const strategyId = event.related_ids.find(ref => recentEvents.get(ref)?.event.type === 'STRATEGY');
+    if (error) error.detail.append(' · ', link(event.id, 'Recovery #' + event.id));
+    const caught = document.createElement('p');
+    caught.append(link(cause, 'Error #' + cause), ' · ' +
+      (error?.event.component || 'Guardrails') + ' · ' + (error?.event.error_type || 'Rejected result'));
+    const intervention = document.createElement('p');
+    intervention.className = 'intervention';
+    if (strategyId) intervention.append(link(strategyId, 'Strategy #' + strategyId),
+      ' · Memory · strategy ' + (recentEvents.get(strategyId).event.changed === false ? 'retained' : 'updated'));
+    const fixed = document.createElement('p');
+    fixed.className = 'resolved';
+    fixed.append(link(event.id, 'Recovery #' + event.id), ' · Coach · ' + event.hint);
+    incident.replaceChildren(caught, ...(strategyId ? [intervention] : []), fixed);
+  }
+  if (follow) feed.scrollTop = feed.scrollHeight;
+  if (!replay && event.type === 'RUN_END') {
+    el('status').textContent = event.terminal ? 'Finished' : 'Stopped';
+    controls.forEach(button => button.disabled = false);
+    el('stop').disabled = true;
+  }
+}
+function showArchive(run) {
+  archivedRun = run.id;
+  el('trace-mode').textContent = 'Saved trace';
+  el('status').textContent = 'Replay';
+  resetTrace();
+  for (const event of run.events) receive(event, true);
+}
+feed.addEventListener('scroll', () => {
+  if (feed.scrollHeight - feed.scrollTop - feed.clientHeight >= 32) {
+    follow = false;
+    el('follow-feed').checked = false;
+  }
+});
+function connect() {
+  const socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  socket.onopen = () => {if (!archivedRun) el('status').textContent = 'Connected'};
+  socket.onmessage = message => receive(JSON.parse(message.data));
+  socket.onclose = () => {if (!archivedRun) el('status').textContent = 'Reconnecting'; setTimeout(connect, 500)};
+}
+async function showFresh() {
+  if (archivedRun || el('status').textContent === 'Playing') return;
+  const seed = Math.floor(Math.random() * 1e6);
+  const response = await fetch('/api/v1/games/' + encodeURIComponent(el('game').value) + '/fresh?seed=' + seed);
+  if (!response.ok) return;
+  const state = await response.json();
+  freshView = true;
+  nextSeed = seed;
+  resetTrace();
+  render(state);
+  el('trace-mode').textContent = 'New game · seed ' + seed;
+}
+async function run(inject_failure, blueprint) {
+  const seed = inject_failure || blueprint ? undefined : (nextSeed ?? Math.floor(Math.random() * 1e6));
+  nextSeed = null;
+  freshView = false;
+  const previousArchive = archivedRun;
+  archivedRun = '';
+  el('trace-mode').textContent = seed === undefined ? 'Live trace' : 'Live trace · seed ' + seed;
+  controls.forEach(button => button.disabled = true);
+  el('message').textContent = '';
+  try {
+    const response = await fetch('/api/runs', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({game:blueprint ? 'quest' : el('game').value, inject_failure, blueprint, seed})});
+    const data = await response.json();
+    if (!response.ok) throw Error(typeof data.detail === 'string' ? data.detail : 'Invalid run configuration.');
+    window.dispatchEvent(new CustomEvent('drizzy:run', {detail:data.id}));
+  } catch (error) {
+    archivedRun = previousArchive;
+    if (archivedRun) el('trace-mode').textContent = 'Saved trace';
+    el('message').textContent = error.message;
+    controls.forEach(button => button.disabled = false);
+  }
+}
+fetch('/api/games').then(response => response.json()).then(config => {
+  config.games.forEach(game => el('game').add(new Option(game, game)));
+  const wanted = new URLSearchParams(location.search).get('game');
+  el('game').value = config.games.includes(wanted) ? wanted : config.default;
+  el('game').dispatchEvent(new Event('change'));
+  if (wanted && !archivedRun) showFresh();
+  el('game').addEventListener('change', () => showFresh());
+});
+el('start').onclick = () => run(false);
+el('proof').onclick = () => run(true);
+el('stop').onclick = async () => {
+  el('stop').disabled = true;
+  try {
+    const response = await fetch('/api/runs/stop', {method:'POST'});
+    if (!response.ok) throw Error('No game is running.');
+  } catch (error) {
+    el('message').textContent = error.message;
+  }
+};
+</script>
+<script src="/app.js"></script>
+<script src="/workspace.js"></script>
+<script>connect();</script>
+</body>
+</html>

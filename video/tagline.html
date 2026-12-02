@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Drizzy · Tagline</title>
+<style>
+body{margin:0;background:#080a08;color:#eef0e5}main{height:100vh;display:grid;place-items:center}
+#text{min-width:1030px;text-align:center;font:36px ui-monospace,monospace;letter-spacing:-.07em}
+#text::after{content:"▌";color:#d0f882}
+</style>
+<main><div id="text"></div></main>
+<script>
+const full = "when there's ishaan, you know there's more.";
+window.seek = second => {
+  document.getElementById('text').textContent = full.slice(0, Math.max(0, (second - .5) * 6.0));
+};
+window.seek(0);
+</script>
+</html>

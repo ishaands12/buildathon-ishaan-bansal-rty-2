@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Drizzy · Intro</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080a08;color:#eef0e5;font-family:ui-monospace,monospace}
+main{height:100vh;display:grid;align-content:center;padding:80px 110px}
+#copy{min-height:180px;font-size:42px;line-height:1.37;max-width:1020px;white-space:pre-wrap;letter-spacing:-.06em}
+#copy::after{content:"▌";color:#d0f882;animation:blink 1s steps(1) infinite}
+#parts{display:flex;gap:14px;height:82px;margin-top:17px}
+.part{border:1px solid #253123;border-radius:9px;padding:12px 18px;min-width:215px;opacity:.2;color:#cad2c6}
+.part b{display:block;color:#d0f882;font-size:18px}.part.live{opacity:1;border-color:#677e48;background:#121a10}
+@keyframes blink{50%{opacity:0}}
+</style>
+<main><div id="copy"></div><div id="parts" hidden>
+  <div class="part"><b>Tools</b>Call and preview</div>
+  <div class="part"><b>Memory</b>Load and save notes</div>
+  <div class="part"><b>Guardrails</b>Reject and recover</div>
+</div></main>
+<script>
+const copy = document.getElementById('copy');
+const parts = document.getElementById('parts');
+const opening = "An LLM alone can't play 2048. It guesses. It fumbles. It loses.";
+const narration = [
+  [15, "Give it tools to see what a move would do."],
+  [24, "Give it memory for the strategy that worked."],
+  [33, "Give it guardrails that catch a bad move."],
+  [40, "Then let it recover in the open."]
+];
+window.seek = second => {
+  if (second < 15) {
+    parts.style.visibility = 'hidden';
+    copy.textContent = opening.slice(0, Math.max(0, Math.floor((second - .6) * 10)));
+    return;
+  }
+  parts.style.visibility = 'visible';
+  copy.textContent = narration.filter(([start]) => second >= start).map(([start, line]) =>
+    line.slice(0, Math.floor((second - start) * 15))).join('\n');
+  Array.from(parts.children).forEach((element, index) =>
+    element.classList.toggle('live', second >= narration[index][0] + 2.5));
+};
+window.seek(0);
+</script>
+</html>

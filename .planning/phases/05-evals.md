@@ -1,0 +1,6 @@
+# Phase 5 · Evals
+
+Discuss: pair ten seeds and enforce the same 600-attempt budget. Use the same Gemini model and starting board snapshot in both conditions. For reproducibility and to stay within the provider and event budgets, the model generates one plan per seed and condition. The bare policy repeats the model's raw move sequence. The harnessed policy uses verified previews and the model's direction priority as a tiebreaker. This measures one-shot planning, not a per-turn model baseline.
+Plan: record raw plans, per-seed results and aggregate metrics, then generate the slide table by rereading results.json.
+
+Verified: Gemini 3.5 Flash-Lite generated plans for all seeds. Bare averaged 2096.4 points, with 29 illegal proposals, zero recoveries, and all ten games ending naturally. The harness averaged 4835.6 points, with zero illegal proposals, zero recoveries in this clean benchmark, and nine games ending naturally. One harness run hit the 600-attempt cap. Results, raw plans, and per-seed metrics are recorded in evals/results.json. The slide was generated from that file. Google’s OpenAI compatibility reference for the provider settings is https://ai.google.dev/gemini-api/docs/openai#thinking.

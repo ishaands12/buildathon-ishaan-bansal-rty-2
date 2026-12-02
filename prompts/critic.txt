@@ -1,0 +1,1 @@
+Critic check: is your current strategy working? Look at score change over the last 10 moves and any errors. Restate your strategy_note unchanged, or rewrite it. Then continue.

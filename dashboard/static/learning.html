@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning · Drizzy</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="dz">
+<main>
+  <div class="page-head">
+    <p class="eyebrow">Evidence</p>
+    <h1>What is proven, <em>and what is not.</em></h1>
+    <p class="lede">Two separate questions. Does the harness make a model play better? Yes, measured below. Does the harness get better the more it plays? Not yet: the gate that would promote a better policy has rejected every candidate so far.</p>
+  </div>
+
+  <section class="block" style="margin-top:0">
+    <h2>1 · Harness versus bare model</h2>
+    <p class="sub">Ten paired 2048 seeds. Same model and starting boards, one plan per seed and condition, no injected failures.</p>
+    <div class="grid g2">
+      <div class="card"><table id="bench"><tr><td class="muted">Loading</td></tr></table>
+        <p style="margin-top:12px">Bare repeats the model's raw 12-move sequence. Harnessed ranks verified legal previews and uses the model's direction order for ties. This measures the value of legal-move checks and lookahead, with the model in a small role.</p></div>
+      <div class="card"><p class="eyebrow">Score per seed</p><div class="bars" id="seeds"></div></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>2 · Learning across runs: 1,000-game pilot</h2>
+    <p class="sub">After each game the replay gate tests one candidate policy on three fixed seeds. It promotes only if the candidate improves on at least one seed and regresses on none.</p>
+    <div class="grid g4" id="pilot"></div>
+    <p class="note" style="margin:14px 0">Result: zero improvement. All four candidates regressed on at least one gate seed, so the policy stayed at version 0 and the online and frozen conditions scored the same. The gate has shown it can reject worse changes. It has not yet shown a gain.</p>
+    <div class="grid g2">
+      <div class="card"><p class="eyebrow">Pilot candidates</p><table id="trials"></table></div>
+      <div class="card"><p class="eyebrow">Score by game, online versus frozen</p><img class="fig" src="/pilot.png" alt="Line chart of 1,000 pilot games. The online and frozen policy lines overlap exactly, showing zero gain."></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>3 · Live policy state on this server</h2>
+    <p class="sub">Updated after every ordinary run. Rejected trials stay visible. A promoted policy can be rolled back from the Play page.</p>
+    <div class="card"><table id="policies"><tr><td class="muted">Loading</td></tr></table></div>
+  </section>
+
+  <section class="block">
+    <h2>4 · What does improve inside a run</h2>
+    <div class="grid g3">
+      <div class="card"><span class="n">RECOVERY</span><h3>Errors change behaviour</h3><p>Three rejected moves trigger a strategy rewrite. The next accepted move is logged as a recovery linked to the errors.</p></div>
+      <div class="card"><span class="n">ROLLBACK</span><h3>Bad results are undone</h3><p>A result that differs from the isolated prediction fires VERIFY_FAIL and restores the board and random state.</p></div>
+      <div class="card"><span class="n">FORGE RETRIES</span><h3>The builder fixes its own games</h3><p>A forged game that fails its playtest goes back to the model with the exact failed checks. See attempt logs on the Games page.</p></div>
+    </div>
+  </section>
+</main>
+<footer class="dz-foot">Reproduce: python3 -m evals.compare · python3 -m evals.pilot · roadtoycmu</footer>
+<script src="/app.js"></script>
+<script>
+const {el, get, num} = dz;
+const $ = id => document.getElementById(id);
+const trialRow = trial => el('tr', {}, el('td', {class: 'num'}, String(trial.candidate)),
+  ...trial.pairs.map(pair => el('td', {class: 'num'}, `${num(pair.baseline.score)} → ${num(pair.candidate.score)}`)),
+  el('td', {}, el('span', {class: 'tag ' + (trial.promoted ? 'lime' : 'red')}, trial.promoted ? 'promoted' : 'rejected')));
+get('/api/v1/evidence').then(data => {
+  const b = data.benchmark;
+  if (b) {
+    $('bench').replaceChildren(el('tr', {}, el('th', {}, 'Condition'), el('th', {class: 'num'}, 'Games'), el('th', {class: 'num'}, 'Avg score'), el('th', {class: 'num'}, 'Illegal')),
+      el('tr', {}, el('td', {}, 'Bare model'), el('td', {class: 'num'}, String(b.bare.games)), el('td', {class: 'num'}, num(b.bare.average)), el('td', {class: 'num'}, String(b.bare.illegal))),
+      el('tr', {}, el('td', {}, 'Model + harness'), el('td', {class: 'num'}, String(b.harnessed.games)), el('td', {class: 'num'}, num(b.harnessed.average)), el('td', {class: 'num'}, String(b.harnessed.illegal))));
+    const top = Math.max(...b.bare.scores, ...b.harnessed.scores);
+    $('seeds').replaceChildren(...b.bare.scores.flatMap((score, seed) => [
+      el('div', {class: 'bare'}, `seed ${seed} bare`, el('s', {style: `width:${100 * score / top}%`}), num(score)),
+      el('div', {}, `seed ${seed} harness`, el('s', {style: `width:${100 * b.harnessed.scores[seed] / top}%`}), num(b.harnessed.scores[seed]))]));
+  }
+  const p = data.pilot;
+  if (p) {
+    const stat = (value, label) => el('div', {class: 'card'}, el('div', {class: 'stat'}, String(value), el('small', {}, label)));
+    $('pilot').replaceChildren(stat(num(p.games), 'games played'), stat(num(p.scores_online_mean), 'average score, both conditions'),
+      stat(`${p.trials.filter(t => t.promoted).length} of ${p.trials.length}`, 'candidates promoted'), stat(num(p.paired_mean_delta), 'paired score gain'));
+    $('trials').replaceChildren(el('tr', {}, el('th', {class: 'num'}, 'Weight'), ...p.gate_seeds.map(seed => el('th', {class: 'num'}, 'Seed ' + seed)), el('th', {}, 'Gate')), ...p.trials.map(trialRow));
+  }
+  const rows = Object.entries(data.policies).map(([game, policy]) => el('tr', {}, el('td', {}, game), el('td', {class: 'num'}, 'v' + policy.version),
+    el('td', {class: 'num'}, String(policy.weight)), el('td', {class: 'num'}, String(policy.trials.length)),
+    el('td', {class: 'num'}, String(policy.trials.filter(t => t.promoted).length))));
+  $('policies').replaceChildren(el('tr', {}, el('th', {}, 'Game'), el('th', {class: 'num'}, 'Policy'), el('th', {class: 'num'}, 'Weight'), el('th', {class: 'num'}, 'Trials'), el('th', {class: 'num'}, 'Promoted')), ...rows);
+});
+</script>
+</body>
+</html>

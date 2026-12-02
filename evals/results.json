@@ -1,0 +1,433 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "step_budget": 600,
+  "method": "Same model and starting boards. One plan per seed and condition; bare repeats its raw sequence, harnessed ranks verified legal previews and uses the model's direction order for ties. No injected failures.",
+  "bare": {
+    "summary": {
+      "games": 10,
+      "avg_score": 2096.4,
+      "illegal_moves": 29,
+      "recoveries": 0,
+      "completed": 10
+    },
+    "runs": [
+      {
+        "seed": 0,
+        "score": 1016,
+        "illegal_moves": 2,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 1,
+        "score": 2436,
+        "illegal_moves": 6,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 2,
+        "score": 1172,
+        "illegal_moves": 2,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 3,
+        "score": 1672,
+        "illegal_moves": 1,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 4,
+        "score": 2128,
+        "illegal_moves": 6,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 5,
+        "score": 2644,
+        "illegal_moves": 2,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 6,
+        "score": 1376,
+        "illegal_moves": 2,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 7,
+        "score": 5292,
+        "illegal_moves": 7,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 8,
+        "score": 784,
+        "illegal_moves": 0,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 9,
+        "score": 2444,
+        "illegal_moves": 1,
+        "recoveries": 0,
+        "terminal": true
+      }
+    ],
+    "plans": {
+      "0": {
+        "moves": [
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up"
+        ]
+      },
+      "1": {
+        "moves": [
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up"
+        ]
+      },
+      "2": {
+        "moves": [
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up"
+        ]
+      },
+      "3": {
+        "moves": [
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up"
+        ]
+      },
+      "4": {
+        "moves": [
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up"
+        ]
+      },
+      "5": {
+        "moves": [
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up"
+        ]
+      },
+      "6": {
+        "moves": [
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up"
+        ]
+      },
+      "7": {
+        "moves": [
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up"
+        ]
+      },
+      "8": {
+        "moves": [
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up"
+        ]
+      },
+      "9": {
+        "moves": [
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up",
+          "right",
+          "down",
+          "left",
+          "up"
+        ]
+      }
+    }
+  },
+  "harnessed": {
+    "summary": {
+      "games": 10,
+      "avg_score": 4835.6,
+      "illegal_moves": 0,
+      "recoveries": 0,
+      "completed": 9
+    },
+    "runs": [
+      {
+        "seed": 0,
+        "score": 3036,
+        "illegal_moves": 0,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 1,
+        "score": 3960,
+        "illegal_moves": 0,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 2,
+        "score": 4332,
+        "illegal_moves": 0,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 3,
+        "score": 3388,
+        "illegal_moves": 0,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 4,
+        "score": 3588,
+        "illegal_moves": 0,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 5,
+        "score": 8764,
+        "illegal_moves": 0,
+        "recoveries": 0,
+        "terminal": false
+      },
+      {
+        "seed": 6,
+        "score": 7740,
+        "illegal_moves": 0,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 7,
+        "score": 2888,
+        "illegal_moves": 0,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 8,
+        "score": 2864,
+        "illegal_moves": 0,
+        "recoveries": 0,
+        "terminal": true
+      },
+      {
+        "seed": 9,
+        "score": 7796,
+        "illegal_moves": 0,
+        "recoveries": 0,
+        "terminal": true
+      }
+    ],
+    "plans": {
+      "0": {
+        "moves": [
+          "left",
+          "down",
+          "up",
+          "right"
+        ],
+        "note": "Build bottom left corner and keep heavy tiles low."
+      },
+      "1": {
+        "moves": [
+          "left",
+          "down",
+          "up",
+          "right"
+        ],
+        "note": "Push tiles down and left to consolidate."
+      },
+      "2": {
+        "moves": [
+          "left",
+          "down",
+          "up",
+          "right"
+        ],
+        "note": "Keep tiles moving toward the bottom left."
+      },
+      "3": {
+        "moves": [
+          "left",
+          "down",
+          "up",
+          "right"
+        ],
+        "note": "Shift left and down to build corner base."
+      },
+      "4": {
+        "moves": [
+          "left",
+          "down",
+          "up",
+          "right"
+        ],
+        "note": "Maintain bottom row priority for high value tiles."
+      },
+      "5": {
+        "moves": [
+          "left",
+          "down",
+          "up",
+          "right"
+        ],
+        "note": "Combine vertically then sweep left."
+      },
+      "6": {
+        "moves": [
+          "left",
+          "down",
+          "up",
+          "right"
+        ],
+        "note": "Focus tiles toward bottom left corner."
+      },
+      "7": {
+        "moves": [
+          "left",
+          "down",
+          "up",
+          "right"
+        ],
+        "note": "Merge matching tiles downward into the corner."
+      },
+      "8": {
+        "moves": [
+          "left",
+          "down",
+          "up",
+          "right"
+        ],
+        "note": "Swipe left to merge the pair and anchor bottom."
+      },
+      "9": {
+        "moves": [
+          "left",
+          "down",
+          "up",
+          "right"
+        ],
+        "note": "Align pieces toward bottom left position."
+      }
+    }
+  }
+}

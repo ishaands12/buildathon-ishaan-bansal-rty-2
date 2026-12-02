@@ -1,0 +1,234 @@
+{
+  "games": 1000,
+  "frozen_replays": 0,
+  "gate_seeds": [
+    1,
+    7,
+    11
+  ],
+  "seed_generator": 20481202,
+  "attempt_cap": 600,
+  "scores_online_mean": 5736.864,
+  "scores_frozen_mean": 5736.864,
+  "paired_mean_delta": 0,
+  "online_wins": 0,
+  "ties": 1000,
+  "online_losses": 0,
+  "online_terminal": 900,
+  "frozen_terminal": 900,
+  "online_illegal": 0,
+  "frozen_illegal": 0,
+  "version_start": 0,
+  "version_end": 0,
+  "weight_end": 0,
+  "trials": [
+    {
+      "after_game": 1,
+      "against": 0,
+      "candidate": 1,
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 1972,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 10428,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 7084,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 2852,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 5280,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 1152,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:1",
+      "event_ids": [
+        6144
+      ]
+    },
+    {
+      "after_game": 2,
+      "against": 0,
+      "candidate": 4,
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 1972,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 3588,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 7084,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 2852,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 5280,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 2416,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:2",
+      "event_ids": [
+        7437
+      ]
+    },
+    {
+      "after_game": 3,
+      "against": 0,
+      "candidate": -1,
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 1972,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 1936,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 7084,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 1680,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 5280,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 2040,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:3",
+      "event_ids": [
+        7137
+      ]
+    },
+    {
+      "after_game": 4,
+      "against": 0,
+      "candidate": 12,
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 1972,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 4636,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 7084,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 2852,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 5280,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 3344,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:4",
+      "event_ids": [
+        5792
+      ]
+    }
+  ]
+}

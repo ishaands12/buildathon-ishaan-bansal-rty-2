@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""QM sandbox client for the Drizzy v1 API."""
+import argparse
+import json
+import os
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+from uuid import UUID
+
+parser = argparse.ArgumentParser(description=__doc__)
+commands = parser.add_subparsers(dest="action", required=True)
+commands.add_parser("runs")
+for action in ("replay", "chat", "say"):
+    command = commands.add_parser(action)
+    command.add_argument("run", type=UUID)
+    if action == "say":
+        command.add_argument("message")
+        command.add_argument("event_id", type=int, nargs="?")
+args = parser.parse_args()
+url = os.environ["DRIZZY_BASE_URL"].rstrip("/") + "/api/v1/runs"
+if args.action != "runs":
+    url += "/" + str(args.run)
+if args.action in ("chat", "say"):
+    url += "/messages"
+headers = {"Content-Type": "application/json"}
+token = os.getenv("DRIZZY_ACCESS_TOKEN")
+if token:
+    headers["Authorization"] = "Bearer " + token
+data = json.dumps({"message": args.message, "event_id": args.event_id}).encode() if args.action == "say" else None
+try:
+    with urlopen(Request(url, headers=headers, data=data), timeout=15) as response:
+        print(json.dumps(json.load(response), ensure_ascii=False))
+except HTTPError as error:
+    parser.exit(1, f"Drizzy returned HTTP {error.code}\n")
