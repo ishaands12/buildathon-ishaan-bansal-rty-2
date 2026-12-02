@@ -249,7 +249,7 @@ def evidence():
                                 scores=[run["score"] for run in results[side]["runs"]])
                      for side in ("bare", "harnessed")}
     return dict(benchmark=benchmark, pilot=load("pilot-summary.json"), fair=load("fair-results.json"),
-                learning=load("learning-results.json"), forge=game_forge.build_stats(app.state.data_dir),
+                learning=load("learning-results.json"), pilot_games=load("pilot-games.json"), forge=game_forge.build_stats(app.state.data_dir),
                 policies={game: app.state.workspace.policy(game) for game in GAMES},
                 counts=dict(games=len(GAMES), forged=len(app.state.forged), runs=len(app.state.workspace.runs())))
 

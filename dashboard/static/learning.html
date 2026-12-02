@@ -31,7 +31,7 @@
     <p class="note" id="learn-verdict" style="margin:14px 0" hidden></p>
     <div class="grid g2">
       <div class="card"><p class="eyebrow">Candidates the gate tested</p><div style="max-height:360px;overflow:auto"><table id="learn-search"></table></div><div id="learn-notes"></div></div>
-      <div class="card"><p class="eyebrow">Score by game, online versus frozen</p><img class="fig" src="/pilot.png" alt="Chart of the learning pilot: cumulative mean score of the online policy and the frozen baseline by game, with promotions marked."></div>
+      <div class="card"><p class="eyebrow">Running mean score by pilot game · hover to inspect, click a series to hide it</p><div id="pilot-chart"><p class="muted">Loading the per-game data.</p></div><p class="muted" style="font-size:13px;margin-top:10px">Lines are the running mean. Dots are single games. The frozen policy replays the same fresh seed as each online game.</p></div>
     </div>
   </section>
 
@@ -98,6 +98,14 @@ get('/api/v1/evidence').then(data => {
     $('fair-paired').textContent = `Model + harness versus model alone: ${a.mean_delta >= 0 ? '+' : ''}${num(a.mean_delta)} points per seed (${a.wins} wins, ${a.losses} losses, ${a.ties} ties). ` +
       `Model + harness versus harness with no model: ${b.mean_delta >= 0 ? '+' : ''}${num(b.mean_delta)} (${b.wins} wins, ${b.losses} losses, ${b.ties} ties).`;
     $('fair-notes').replaceChildren(...notes(f.notes));
+  }
+  const g = data.pilot_games;
+  if (g) {
+    const running = values => { let sum = 0; return values.map((v, i) => (sum += v) / (i + 1)); };
+    const markers = g.version.map((v, i) => (i === 0 ? v > 0 : v > g.version[i - 1]) ? {index: i, label: `promoted ${g.weight[i]}`} : null).filter(Boolean);
+    dz.lineChart($('pilot-chart'), {xLabel: 'game', yLabel: 'score', markers, series: [
+      {name: 'Learning policy', color: '#9adecc', values: running(g.online), raw: g.online},
+      {name: 'Frozen starting policy', color: '#8796a8', values: running(g.frozen), raw: g.frozen}]});
   }
   const l = data.learning;
   if (l) {

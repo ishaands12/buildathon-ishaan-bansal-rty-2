@@ -8,7 +8,8 @@
 </head>
 <body class="dz">
 <main>
-  <div class="page-head" style="padding:34px 0 10px">
+  <div class="hero" style="padding:34px 0 10px">
+  <div class="page-head" style="margin:0">
     <p class="eyebrow">RTY Buildathon #2 · Track 01 · A popular game</p>
     <h1>Prompt a game into existence. <em>Watch an agent play it.</em></h1>
     <p class="lede">Drizzy is a game-agnostic agent harness. Describe a game and the builder agent writes it, the guardrails check it, and the harness playtests it. Every game, built-in or forged, runs on one loop with tools, memory, verification and recovery you can inspect event by event.</p>
@@ -19,6 +20,13 @@
       <a class="btn" href="/harness">How the harness works</a>
     </div>
   </div>
+  <a class="cabinet" href="/play" aria-label="A real saved 2048 run from this server, replaying. Open the live view." style="text-decoration:none;color:inherit;display:block">
+    <div class="bar2"><span id="hb-title">replaying a saved run</span><b id="hb-score">0</b></div>
+    <div class="hb" id="hb"></div>
+    <div class="feedline" id="hb-feed"></div>
+  </a>
+  </div>
+  <div class="ticker" aria-hidden="true"><div id="ticker"></div></div>
 
   <div class="grid g4" style="margin-top:34px">
     <div class="card"><div class="stat" id="s-games">–<small>playable games</small></div></div>
@@ -78,6 +86,41 @@
 <script src="/app.js"></script>
 <script>
 const {el, get, num} = dz;
+// Ticker: the event vocabulary of the harness.
+const kinds = [['SKILL_LOADED','#c2cddd'],['TOOL_CALL','#c2cddd'],['LOOKAHEAD','#92bfff'],['MODEL_MOVE','#ffb454'],['MOVE_VERIFIED','#9beeb7'],['SCORE','#9adecc'],['ERROR','#ff8787'],['VERIFY_FAIL','#ff8787'],['STRATEGY','#ffe09a'],['RECOVERY','#9beeb7'],['CRITIC','#ffe09a'],['LESSON_SAVED','#ffe09a'],['POLICY_DECISION','#9adecc']];
+for (let pass = 0; pass < 2; pass++) for (const [kind, colour] of kinds) { const item = el('span', {}, kind); item.style.setProperty('--c', colour); document.getElementById('ticker').append(item); }
+// Hero board: replays a real saved 2048 run from this server, event by event.
+(async () => {
+  const board = document.getElementById('hb'), feed = document.getElementById('hb-feed');
+  for (let i = 0; i < 16; i++) board.append(el('i'));
+  const paint = grid => grid.flat().forEach((value, i) => {
+    const cell = board.children[i], text = value ? String(value) : '';
+    if (cell.textContent !== text) { cell.textContent = text; cell.dataset.l = value ? Math.log2(value) : 0; if (text) { cell.classList.remove('pop'); void cell.offsetWidth; cell.classList.add('pop'); } }
+  });
+  const colours = {SCORE: '#9adecc', MOVE_VERIFIED: '#9beeb7', ERROR: '#ff8787', STRATEGY: '#ffe09a', RECOVERY: '#9beeb7', LOOKAHEAD: '#92bfff', MODEL_MOVE: '#ffb454'};
+  try {
+    const runs = await get('/api/v1/runs');
+    const pick = runs.find(run => run.game === '2048' && run.status !== 'failed');
+    if (!pick) throw Error('no run');
+    const run = await get('/api/v1/runs/' + pick.id);
+    const frames = run.events.filter(event => ['SCORE', 'ERROR', 'STRATEGY', 'RECOVERY', 'MOVE_VERIFIED', 'MODEL_MOVE'].includes(event.type) || (event.type === 'RUN_START'));
+    document.getElementById('hb-title').textContent = '2048 · saved run ' + pick.id.slice(0, 6);
+    let at = 0;
+    const step = () => {
+      const event = frames[at++ % frames.length];
+      if (event.state?.board) { paint(event.state.board); document.getElementById('hb-score').textContent = event.state.score.toLocaleString('en-US'); }
+      if (event.type !== 'RUN_START') {
+        const line = el('div', {}, el('b', {style: `color:${colours[event.type] || '#c2cddd'}`}, event.type + ' '), event.move ? String(event.move) + ' ' : '', (event.hint || event.note || (event.delta !== undefined ? '+' + event.delta : '')).toString().slice(0, 60));
+        feed.append(line); while (feed.children.length > 3) feed.firstChild.remove();
+      }
+    };
+    step();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(step, 420);
+  } catch (error) {
+    document.getElementById('hb-title').textContent = 'no saved 2048 run yet';
+    paint([[2,0,0,0],[0,0,0,0],[0,0,2,0],[0,0,0,0]]);
+  }
+})();
 get('/api/v1/evidence').then(data => {
   document.getElementById('s-games').firstChild.textContent = data.counts.games;
   document.getElementById('s-forged').firstChild.textContent = data.counts.forged;
