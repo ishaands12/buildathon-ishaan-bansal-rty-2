@@ -17,6 +17,15 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+# Accept the key under common names, and tolerate stray quotes or spaces from a dashboard paste.
+for _name in ("HARNESS_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "HARNESS_BASE_URL", "HARNESS_MODEL"):
+    if os.getenv(_name) is not None:
+        os.environ[_name] = os.environ[_name].strip().strip('"').strip("'")
+if not os.getenv("HARNESS_API_KEY") and os.getenv("OPENAI_API_KEY"):
+    os.environ["HARNESS_API_KEY"] = os.environ["OPENAI_API_KEY"]
+    os.environ.setdefault("HARNESS_BASE_URL", "https://api.openai.com/v1")
+    os.environ.setdefault("HARNESS_MODEL", "gpt-4.1-mini")
+
 from games import forge as game_forge
 
 from games.registry import DEFAULT_GAME, DEFAULT_SEED, GAMES, make_game
@@ -133,7 +142,8 @@ def workspace_script():
 
 @app.get("/api/games")
 def games():
-    return {"games": list(GAMES), "default": DEFAULT_GAME, "seed": DEFAULT_SEED, "model": agents.configured()}
+    return {"games": list(GAMES), "default": DEFAULT_GAME, "seed": DEFAULT_SEED, "model": agents.configured(),
+            "model_env": {name: bool(os.getenv(name)) for name in ("HARNESS_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY")}}
 
 
 class ForgeRequest(BaseModel):
