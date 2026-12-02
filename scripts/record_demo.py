@@ -40,18 +40,26 @@ CAPTION = """
 
 
 MARKS = {}
+VOICED = {}   # typed line -> (clip path, seconds); the voice reads each card line as it is typed
+SPOKEN = []   # (seconds into the video, clip path)
+B1 = [("A model alone can't play a game.", None), ("It guesses. It fumbles. It loses.", None),
+      ("And it can't tell you if a game it wrote even works.", None)]
+B2 = [("So we built it a harness.", None),
+      ("Tools: legal moves and lookahead, never guesswork.", 0),
+      ("Guardrails: illegal moves are stopped before they land.", 1),
+      ("A verifier: every result is checked, and rolled back if wrong.", 2),
+      ("Memory: a strategy note and lessons that outlive the run.", 3),
+      ("A loop that catches its own errors and recovers.", 4)]
+B4 = [("when there's ishaan,", None), ("you know there's more.", None)]
+END = [("A harness for harnesses.", None)]
 # (mark the line starts after, seconds after that mark, narration)
 NARRATION = [
-    ("start", 0.6, "A model alone can't play a game. It guesses. It fumbles. It loses."),
-    ("beat 1", 0.8, "So we built it a harness. Tools. Guardrails. A verifier. Memory. And a loop that recovers from its own mistakes."),
     ("beat 2", 1.2, "Here it is, live. Illegal moves are caught in red. Recovery fires. The strategy is rewritten."),
     ("coach", 0.3, "Ask the coach why, and it answers from the run's own events."),
-    ("beat 3", 1.0, "When there's Ishaan, you know there's more."),
     ("beat 4", 0.6, "Now describe any game. Say, a chef hopping across cooling lava, grabbing chili peppers as the volcano rises."),
     ("forged", 0.4, "The model writes it, guardrails check it, the harness playtests it. Volcano Chef, played by the very same loop."),
     ("arcade", 0.8, "You can play too, and the director personalises it to your style."),
     ("learning", 0.6, "And it learns. Plus three thousand eight hundred points, on seeds it never saw."),
-    ("beat 5", 1.2, "Drizzy. A harness for harnesses. Chess drops in next."),
 ]
 MUSIC = ("aevalsrc='0.22*(sin(2*PI*110*t)+0.8*sin(2*PI*164.81*t)+0.7*sin(2*PI*220*t)+0.45*sin(2*PI*329.63*t)"
          "+0.3*sin(2*PI*277.18*t)*(0.5+0.5*sin(2*PI*0.05*t)))*(0.62+0.38*sin(2*PI*0.11*t))"
@@ -84,19 +92,19 @@ def add_sound(silent, folder):
     duration = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                      str(silent)], capture_output=True, text=True).stdout.strip())
     inputs, filters, labels = ["-i", str(silent), "-f", "lavfi", "-t", f"{duration:.2f}", "-i", MUSIC], [], []
-    clips = 0
-    free_from = 0.0
+    schedule = list(SPOKEN)
     for after, offset, text in NARRATION:
-        if after != "start" and after not in MARKS:
-            continue
-        at = (MARKS.get(after, 0) + offset)
-        clip = speak(text, folder / f"voice-{clips}")
-        if clip is None:
-            return False
+        if after in MARKS:
+            clip = speak(text, folder / f"voice-{len(schedule)}")
+            if clip is None:
+                return False
+            schedule.append((MARKS[after] + offset, clip))
+    clips, free_from = 0, 0.0
+    for at, clip in sorted(schedule, key=lambda item: item[0]):
         length = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                        str(clip)], capture_output=True, text=True).stdout.strip() or 0)
         at = max(at, free_from)
-        free_from = at + length + 0.3
+        free_from = at + length + 0.25
         inputs += ["-i", str(clip)]
         filters.append(f"[{clips + 2}:a]aresample=44100,adelay={int(at * 1000)}:all=1,volume=1.6[v{clips}]")
         labels.append(f"[v{clips}]")
@@ -111,6 +119,13 @@ def add_sound(silent, folder):
 def main():
     started = time.time()
     folder = Path(tempfile.mkdtemp(prefix="drizzy-demo-"))
+    for index, (line, _) in enumerate(B1 + B2 + B4 + END):
+        clip = speak(line, folder / f"card-{index}")
+        if clip:
+            seconds = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                            str(clip)], capture_output=True, text=True).stdout.strip() or 0)
+            VOICED[line] = (clip, seconds)
+    print(f"voiced {len(VOICED)} card lines", flush=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         context = browser.new_context(viewport={"width": 1280, "height": 720},
@@ -151,33 +166,34 @@ def main():
             #chips span.on{color:#0d211c;background:#9adecc;border-color:#9adecc;box-shadow:0 0 34px rgba(154,222,204,.55)}
             </style></head><body><div id="wrap"><div id="text"></div><div id="chips"></div>EXTRA</div></body></html>"""
                              .replace("SIZE", "44" if big else "30").replace("EXTRA", extra))
+            timed, offset, begun = [], 0.15, time.time() - started
+            for line, chip in lines:
+                clip, seconds = VOICED.get(line, (None, len(line) * speed / 1000))
+                timed.append([line, chip, max(14, seconds * 1000 / max(len(line), 1))])
+                if clip:
+                    SPOKEN.append((begun + offset, clip))
+                offset += seconds + 0.42
             page.evaluate("""async ([lines, chips, speed]) => {
                 const text = document.getElementById('text'), box = document.getElementById('chips');
                 const nodes = chips.map(name => { const chip = document.createElement('span'); chip.textContent = name; box.append(chip); return chip; });
                 const cur = document.createElement('span'); cur.className = 'cur'; text.append(cur);
                 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-                for (const [line, chip] of lines) {
-                  for (const ch of line) { cur.before(ch); await sleep(ch === '.' || ch === ':' ? speed * 6 : speed); }
+                for (const [line, chip, pace] of lines) {
+                  const until = performance.now() + pace * line.length;
+                  for (let k = 0; k < line.length; k++) { cur.before(line[k]); await sleep(Math.max(0, (until - performance.now()) / (line.length - k) - 1)); }
                   if (chip !== null && nodes[chip]) nodes[chip].classList.add('on');
                   cur.before('\\n'); await sleep(420);
                 }
-            }""", [[[line, chip] for line, chip in lines], list(chips), speed])
+            }""", [timed, list(chips), speed])
             page.wait_for_timeout(hold)
 
         # Beat 1 · black screen, typewriter
         caption("")
-        card([("A model alone can't play a game.", None), ("It guesses. It fumbles. It loses.", None),
-              ("And it can't tell you if a game it wrote even works.", None)], speed=40, hold=1100, big=True)
+        card(B1, speed=40, hold=900, big=True)
         mark("beat 1")
 
         # Beat 2 · the harness parts light up as they are named
-        card([("So we built it a harness.", None),
-              ("Tools: legal moves and lookahead, never guesswork.", 0),
-              ("Guardrails: illegal moves are stopped before they land.", 1),
-              ("A verifier: every result is checked, and rolled back if wrong.", 2),
-              ("Memory: a strategy note and lessons that outlive the run.", 3),
-              ("A loop that catches its own errors and recovers.", 4)],
-             chips=("Tools", "Guardrails", "Verifier", "Memory", "Loop"), speed=24, hold=1300)
+        card(B2, chips=("Tools", "Guardrails", "Verifier", "Memory", "Loop"), speed=24, hold=900)
         mark("beat 2")
 
         # Beat 3 · the proof shot: live 2048, error in red, recovery, strategy rewritten
@@ -206,7 +222,7 @@ def main():
 
         # Beat 4 · hard cut to black, slow typewriter
         caption("")
-        card([("when there's ishaan,", None), ("you know there's more.", None)], speed=82, hold=1500, big=True)
+        card(B4, speed=82, hold=1500, big=True)
         mark("beat 4")
 
         # Beat 5 · the reveal: the harness builds a game, plays it, lets you play, and learns
@@ -267,7 +283,7 @@ def main():
         </table><p style="margin-top:30px;color:#ffb454;font-size:20px;animation:f 1s 3.4s both">chess drops in next.</p>
         <p style="margin-top:22px;color:#56657a;font-size:15px;animation:f 1s 4.6s both">Drizzy · Ishaan Bansal · RTY Buildathon #2 · roadtoycmu</p>
         <style>@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1}}</style>"""
-        card([("A harness for harnesses.", None)], speed=60, hold=7200, big=True, extra=table)
+        card(END, speed=60, hold=7200, big=True, extra=table)
         mark("end")
 
         context.close()
