@@ -27,7 +27,8 @@ CAPTION = """
     bar.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;max-width:1080px;' +
       'padding:13px 24px;border-radius:12px;background:rgba(8,11,14,.94);border:1px solid #9adecc;color:#eef2f8;' +
       'font:600 20px/1.35 "Instrument Sans","Avenir Next",sans-serif;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6)';
-    bar.textContent = sessionStorage.getItem('demo-cap') || '';
+    let saved = ''; try { saved = sessionStorage.getItem('demo-cap') || ''; } catch (error) { saved = ''; }
+    bar.textContent = saved;
     bar.hidden = !bar.textContent;
     document.body.append(bar);
   };
@@ -35,6 +36,49 @@ CAPTION = """
   show();
 })();
 """
+
+
+MARKS = {}
+# (mark the line starts after, seconds after that mark, narration)
+NARRATION = [
+    ("start", 0.6, "A model alone can't play a game. It guesses. It fumbles. It loses."),
+    ("beat 1", 0.8, "So we built it a harness. Tools. Guardrails. A verifier. Memory. And a loop that recovers from its own mistakes."),
+    ("beat 2", 1.2, "Here it is, live. Illegal moves are caught in red. Recovery fires, and the strategy note is rewritten."),
+    ("coach", 0.3, "Ask the coach why, and it answers from the run's own events."),
+    ("beat 3", 1.0, "When there's Ishaan, you know there's more."),
+    ("beat 4", 0.6, "Describe a game, and the harness builds it. The model writes it, guardrails check the code, and the harness playtests it."),
+    ("forged", 0.4, "A game that didn't exist a minute ago, played by the same loop."),
+    ("arcade", 0.8, "You can play too, and the director personalises it to your style."),
+    ("learning", 0.6, "And it learns. Plus three thousand eight hundred points, on seeds it never saw."),
+    ("beat 5", 1.2, "Drizzy. A harness for harnesses. Chess drops in next."),
+]
+MUSIC = ("aevalsrc='0.22*(sin(2*PI*110*t)+0.8*sin(2*PI*164.81*t)+0.7*sin(2*PI*220*t)+0.45*sin(2*PI*329.63*t)"
+         "+0.3*sin(2*PI*277.18*t)*(0.5+0.5*sin(2*PI*0.05*t)))*(0.62+0.38*sin(2*PI*0.11*t))"
+         "+0.10*sin(2*PI*55*t)*pow(abs(sin(PI*t*0.5)),8)':s=44100")
+
+
+def add_sound(silent, folder):
+    """Narration with the system voice plus a synthesized music bed. No third-party audio."""
+    duration = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                     str(silent)], capture_output=True, text=True).stdout.strip())
+    inputs, filters, labels = ["-i", str(silent), "-f", "lavfi", "-t", f"{duration:.2f}", "-i", MUSIC], [], []
+    clips = 0
+    for after, offset, text in NARRATION:
+        if after != "start" and after not in MARKS:
+            continue
+        at = (MARKS.get(after, 0) + offset)
+        clip = folder / f"voice-{clips}.aiff"
+        if subprocess.run(["say", "-v", "Daniel", "-r", "178", "-o", str(clip), text]).returncode != 0:
+            return False
+        inputs += ["-i", str(clip)]
+        filters.append(f"[{clips + 2}:a]adelay={int(at * 1000)}:all=1,volume=1.5[v{clips}]")
+        labels.append(f"[v{clips}]")
+        clips += 1
+    filters.append(f"[1:a]lowpass=f=1400,aecho=0.8:0.6:420:0.35,volume=0.55,afade=t=in:d=2,afade=t=out:st={duration - 3:.2f}:d=3[bed]")
+    filters.append(f"[bed]{''.join(labels)}amix=inputs={clips + 1}:normalize=0:duration=first,alimiter=limit=0.9[a]")
+    return subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *inputs, "-filter_complex", ";".join(filters),
+                           "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest",
+                           "-movflags", "+faststart", str(OUT)]).returncode == 0
 
 
 def main():
@@ -49,7 +93,7 @@ def main():
         page.set_default_timeout(15000)
 
         def caption(text):
-            page.evaluate("""text => { sessionStorage.setItem('demo-cap', text);
+            page.evaluate("""text => { try { sessionStorage.setItem('demo-cap', text); } catch (error) { /* opaque origin */ }
                 const bar = document.getElementById('demo-cap'); if (bar) { bar.textContent = text; bar.hidden = !text; } }""", text)
 
         def scroll(top):
@@ -62,127 +106,151 @@ def main():
                 print(f"skipped {label}: {type(error).__name__}: {str(error)[:120]}", flush=True)
 
         def mark(label):
-            print(f"{time.time() - started:5.1f}s {label}", flush=True)
+            MARKS[label] = time.time() - started
+            print(f"{MARKS[label]:5.1f}s {label}", flush=True)
 
-        # 1. Overview
-        page.goto(BASE + "/")
-        caption("Drizzy: prompt a game into existence, then watch an agent play it.")
-        page.wait_for_timeout(3200)
-        scroll(560)
-        caption("A model can write a game in four seconds. It cannot tell you whether the game works.")
-        page.wait_for_timeout(3800)
-        mark("overview")
+        def card(lines, chips=(), speed=36, hold=900, big=False, extra=""):
+            """A black typewriter card. Each line may light one chip as it finishes typing."""
+            page.goto("about:blank")
+            page.set_content("""<!doctype html><html><head><style>
+            html,body{margin:0;height:100%;background:#000;color:#eef2f8;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+            body{display:grid;place-items:center}
+            #wrap{width:1000px}
+            #text{font-size:SIZEpx;line-height:1.55;min-height:260px;white-space:pre-wrap}
+            #text .cur{display:inline-block;width:.55em;height:1.05em;background:#9adecc;vertical-align:-.18em;animation:b 1s steps(1) infinite}
+            @keyframes b{50%{opacity:0}}
+            #chips{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+            #chips span{padding:10px 18px;border:1px solid #27323f;border-radius:10px;color:#56657a;font-size:17px;letter-spacing:.08em;text-transform:uppercase;transition:all .45s}
+            #chips span.on{color:#0d211c;background:#9adecc;border-color:#9adecc;box-shadow:0 0 34px rgba(154,222,204,.55)}
+            </style></head><body><div id="wrap"><div id="text"></div><div id="chips"></div>EXTRA</div></body></html>"""
+                             .replace("SIZE", "44" if big else "30").replace("EXTRA", extra))
+            page.evaluate("""async ([lines, chips, speed]) => {
+                const text = document.getElementById('text'), box = document.getElementById('chips');
+                const nodes = chips.map(name => { const chip = document.createElement('span'); chip.textContent = name; box.append(chip); return chip; });
+                const cur = document.createElement('span'); cur.className = 'cur'; text.append(cur);
+                const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+                for (const [line, chip] of lines) {
+                  for (const ch of line) { cur.before(ch); await sleep(ch === '.' || ch === ':' ? speed * 6 : speed); }
+                  if (chip !== null && nodes[chip]) nodes[chip].classList.add('on');
+                  cur.before('\\n'); await sleep(420);
+                }
+            }""", [[[line, chip] for line, chip in lines], list(chips), speed])
+            page.wait_for_timeout(hold)
 
-        # 2. Forge a new game live
-        page.goto(BASE + "/forge")
-        caption("The Forge: describe a game in a sentence.")
-        page.wait_for_timeout(900)
-        page.locator("#prompt").click()
-        page.keyboard.type("Four in a row on a 5x5 board with gravity against a random opponent. "
-                           "Moves are column numbers. A win scores 10.", delay=22)
-        page.wait_for_timeout(500)
-        page.locator("#build").click()
-        caption("The model writes it. Guardrails check the code. The harness playtests three full games.")
-        step("forge result", lambda: page.locator("#result a.btn.primary").wait_for(timeout=75000))
-        page.wait_for_timeout(1200)
-        scroll(520)
-        caption("It passed the playtest, so it is published. Zero changes to the harness core.")
-        page.wait_for_timeout(3600)
-        mark("forge")
+        # Beat 1 · black screen, typewriter
+        caption("")
+        card([("A model alone can't play a game.", None), ("It guesses. It fumbles. It loses.", None),
+              ("And it can't tell you if a game it wrote even works.", None)], speed=40, hold=1100, big=True)
+        mark("beat 1")
 
-        # 3. The unchanged harness plays the new game
-        step("open forged game", lambda: page.locator("#result a.btn.primary").click())
-        page.wait_for_timeout(1200)
-        caption("The same loop that plays 2048 now plays a game it had never seen.")
-        step("run forged", lambda: page.locator("#start").click())
-        page.wait_for_timeout(5200)
-        mark("play forged")
+        # Beat 2 · the harness parts light up as they are named
+        card([("So we built it a harness.", None),
+              ("Tools: legal moves and lookahead, never guesswork.", 0),
+              ("Guardrails: illegal moves are stopped before they land.", 1),
+              ("A verifier: every result is checked, and rolled back if wrong.", 2),
+              ("Memory: a strategy note and lessons that outlive the run.", 3),
+              ("A loop that catches its own errors and recovers.", 4)],
+             chips=("Tools", "Guardrails", "Verifier", "Memory", "Loop"), speed=24, hold=1300)
+        mark("beat 2")
 
-        # 4. The model plays; the harness still decides
-        page.goto(BASE + "/play?game=wordle&player=model")
-        page.wait_for_timeout(1200)
-        caption("Model in the loop: it proposes each Wordle guess. The harness gates and verifies every one.")
-        step("run model", lambda: page.locator("#start").click())
-        step("model finished", lambda: page.wait_for_function(
-            "document.querySelector('#status').textContent === 'Finished'", timeout=40000))
-        caption("Player and Coach are model calls. The Coach saves a lesson the next run will read.")
-        page.wait_for_timeout(3800)
-        mark("model run")
-
-        # 5. Error, recovery, and asking the Coach
+        # Beat 3 · the proof shot: live 2048, error in red, recovery, strategy rewritten
         page.goto(BASE + "/play")
-        page.wait_for_timeout(1000)
-        caption("Guardrails: three illegal proposals are rejected, the strategy is rewritten, the recovery is linked.")
+        page.wait_for_timeout(1300)
+        caption("Live 2048. Three illegal proposals are caught in red.")
         step("error demo", lambda: page.locator("#proof").click())
         step("incident", lambda: page.locator("#incident a").first.wait_for(timeout=20000))
-        page.wait_for_timeout(2600)
+        caption("RECOVERY fires, linked to the error. The strategy note is rewritten on screen.")
+        page.wait_for_timeout(3600)
+        step("focus recovery", lambda: page.locator("#incident a").last.click())
+        page.wait_for_timeout(3000)
         step("stop", lambda: page.locator("#stop").click())
-        page.wait_for_timeout(900)
+        page.wait_for_timeout(700)
 
         def ask():
             page.locator("#chat-text").click()
-            page.keyboard.type("Why were the first moves rejected?", delay=18)
+            page.keyboard.type("Why were the first moves rejected?", delay=16)
             page.keyboard.press("Enter")
         step("ask coach", ask)
-        caption("Ask the Coach. It answers from this run's events and links the one that matters.")
+        mark("coach")
+        caption("Ask the Coach why. It answers from this run's events and links the one that matters.")
         step("coach reply", lambda: page.locator("#thread li", has_text="Coach · model").last.wait_for(timeout=20000))
-        page.wait_for_timeout(3200)
-        mark("recovery + coach")
+        page.wait_for_timeout(3000)
+        mark("beat 3")
 
-        # 6. A person plays, with hints and the Director
-        page.goto(BASE + "/arcade?game=2048")
+        # Beat 4 · hard cut to black, slow typewriter
+        caption("")
+        card([("when there's ishaan,", None), ("you know there's more.", None)], speed=82, hold=1500, big=True)
+        mark("beat 4")
+
+        # Beat 5 · the reveal: the harness builds a game, plays it, lets you play, and learns
+        page.goto(BASE + "/forge")
+        caption("The reveal: describe a game, and the harness builds it.")
+        page.wait_for_timeout(700)
+        page.locator("#prompt").click()
+        page.keyboard.type("Four in a row on a 5x5 board with gravity against a random opponent. Moves are column numbers.", delay=11)
+        page.locator("#build").click()
+        caption("The model writes it. Guardrails check the code. The harness playtests three full games.")
+        step("forge result", lambda: page.locator("#result a.btn.primary").wait_for(timeout=45000))
+        mark("forged")
+        page.wait_for_timeout(900)
+        scroll(520)
         page.wait_for_timeout(1800)
-        caption("You can play too. Your moves pass through the same guardrails and verifier.")
+        step("open forged game", lambda: page.locator("#result a.btn.primary").click())
+        page.wait_for_timeout(1000)
+        caption("A game that did not exist a minute ago, played by the same loop. No change to the harness.")
+        step("run forged", lambda: page.locator("#start").click())
+        page.wait_for_timeout(4200)
+        page.goto(BASE + "/arcade?game=2048")
+        mark("arcade")
+        page.wait_for_timeout(1300)
+        caption("You can play too, behind the same guardrails. The Director narrates and personalises to your style.")
         for key in ("ArrowLeft", "ArrowDown", "ArrowLeft", "ArrowDown", "ArrowRight", "ArrowDown"):
             page.keyboard.press(key)
-            page.wait_for_timeout(420)
+            page.wait_for_timeout(330)
         step("hint", lambda: page.get_by_role("button", name="Hint").first.click())
-        page.wait_for_timeout(1600)
-
-        def illegal():
-            page.get_by_placeholder("e.g. diagonal").fill("diagonal")
-            page.get_by_role("button", name="Send to harness").click()
-        step("illegal move", illegal)
-        caption("An illegal move is refused with a reason, for people and for models alike.")
-        page.wait_for_timeout(2600)
+        page.wait_for_timeout(900)
         step("scroll to director", lambda: page.locator("#director").scroll_into_view_if_needed())
-        caption("The Director reads how you play, narrates to your style, and can rebuild the game around you.")
-        page.wait_for_timeout(2200)
-
-        def personalise():
-            page.get_by_label("Story theme").fill("a lighthouse keeper in a storm")
-            page.get_by_role("button", name="Personalise this game for me").click()
-            page.locator("#director a.btn.primary").wait_for(timeout=75000)
-        step("personalise", personalise)
-        caption("A personalised remix: new difficulty and a storyline, playtested before it is published.")
-        page.wait_for_timeout(3400)
-        mark("arcade + director")
-
-        # 7. Evidence, stated honestly
-        page.goto(BASE + "/learning")
-        caption("Evidence. Same model with and without the harness, paired by seed.")
         page.wait_for_timeout(3600)
-        step("learning block", lambda: page.locator("#learn-block").scroll_into_view_if_needed())
-        caption("Learning across runs: the method, the held-out result, and what it does not show.")
-        page.wait_for_timeout(4200)
+        page.goto(BASE + "/learning")
         mark("learning")
+        page.wait_for_timeout(600)
+        step("chart", lambda: page.locator("#pilot-chart").scroll_into_view_if_needed())
+        caption("And it learns: two gated promotions, +3,825 points on 200 held-out seeds.")
+        page.wait_for_timeout(1900)
 
-        # 8. Close
-        page.goto(BASE + "/harness")
-        caption("Tools, memory, loop, guardrails. Seven small files, no game inside.")
-        page.wait_for_timeout(3000)
-        page.goto(BASE + "/games")
-        caption("Drizzy · RTY Buildathon #2 · Track 01 · roadtoycmu")
-        page.wait_for_timeout(3000)
+        def hover():
+            box = page.locator("#pilot-chart svg").bounding_box()
+            for part in (.25, .45, .65, .85):
+                page.mouse.move(box["x"] + box["width"] * part, box["y"] + box["height"] * .5, steps=12)
+                page.wait_for_timeout(700)
+        step("hover chart", hover)
+        page.wait_for_timeout(2400)
+        mark("beat 5")
+
+        # Beat 6 · end card
+        caption("")
+        table = """<table style="margin-top:30px;border-collapse:collapse;font-size:19px;color:#c8d3e0;animation:f 1.2s 1.6s both">
+        <tr style="color:#7f8ea3;font-size:14px;letter-spacing:.1em;text-transform:uppercase"><td style="padding:6px 40px 6px 0">2048 · 10 paired seeds</td><td style="padding:6px 30px">Score</td><td>Illegal</td></tr>
+        <tr><td style="padding:6px 40px 6px 0">Model alone</td><td style="padding:6px 30px">78.0</td><td>5</td></tr>
+        <tr style="color:#9adecc"><td style="padding:6px 40px 6px 0">Model + harness</td><td style="padding:6px 30px">105.6</td><td>0</td></tr>
+        <tr><td style="padding:14px 40px 6px 0">Learning, 200 held-out seeds</td><td colspan="2" style="padding:14px 30px 6px;color:#9adecc">5,433 → 9,258</td></tr>
+        </table><p style="margin-top:30px;color:#ffb454;font-size:20px;animation:f 1s 3.4s both">chess drops in next.</p>
+        <p style="margin-top:22px;color:#56657a;font-size:15px;animation:f 1s 4.6s both">Drizzy · Ishaan Bansal · RTY Buildathon #2 · roadtoycmu</p>
+        <style>@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1}}</style>"""
+        card([("A harness for harnesses.", None)], speed=60, hold=7200, big=True, extra=table)
         mark("end")
 
         context.close()
         browser.close()
     source = next(folder.glob("*.webm"))
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    silent = folder / "silent.mp4"
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(source), "-t", "119",
                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "27", "-pix_fmt", "yuv420p",
-                    "-movflags", "+faststart", "-an", str(OUT)], check=True)
+                    "-movflags", "+faststart", "-an", str(silent)], check=True)
+    if not add_sound(silent, folder):
+        print("sound step failed; writing the silent cut", flush=True)
+        shutil.copy(silent, OUT)
     shutil.rmtree(folder, ignore_errors=True)
     print(f"wrote {OUT} ({OUT.stat().st_size / 1e6:.1f} MB)", flush=True)
 
