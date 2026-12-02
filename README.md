@@ -2,6 +2,8 @@
 
 **Live link:** _add the deployed URL here before 7:00 PM_ · **Demo video:** _add the public video link here_
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ishaands12/buildathon-ishaan-bansal-rty-2)
+
 Drizzy is a game-agnostic agent harness with a builder agent on top: describe a game, the model writes it, guardrails check the code, the unchanged harness playtests it, and it is published for anyone to play and remix.
 
 **RTY Buildathon #2 · Track 01 A popular game · Team Drizzy · Ishaan Bansal · roadtoycmu**

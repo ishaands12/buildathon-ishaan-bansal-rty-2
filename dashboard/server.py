@@ -5,6 +5,7 @@ import logging
 import os
 import json
 import secrets
+import sys
 import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -99,7 +100,7 @@ class RunStopped(Exception):
 
 PAGES = {"": "home.html", "play": "index.html", "forge": "forge.html", "games": "games.html",
          "runs": "runs.html", "learning": "learning.html", "harness": "harness.html",
-         "replay": "replay.html"}
+         "replay": "replay.html", "arcade": "arcade.html"}
 
 
 @app.get("/")
@@ -243,7 +244,8 @@ def evidence():
                                 illegal=sum(run.get("illegal_moves", 0) for run in results[side]["runs"]),
                                 scores=[run["score"] for run in results[side]["runs"]])
                      for side in ("bare", "harnessed")}
-    return dict(benchmark=benchmark, pilot=load("pilot-summary.json"),
+    return dict(benchmark=benchmark, pilot=load("pilot-summary.json"), fair=load("fair-results.json"),
+                learning=load("learning-results.json"), forge=game_forge.build_stats(app.state.data_dir),
                 policies={game: app.state.workspace.policy(game) for game in GAMES},
                 counts=dict(games=len(GAMES), forged=len(app.state.forged), runs=len(app.state.workspace.runs())))
 
@@ -260,6 +262,8 @@ def store_run(request, run_id, stop):
     workspace = app.state.workspace
     status = "finished"
     try:
+        if request.game in app.state.forged:
+            sys.settrace(game_forge.step_budget())
         if request.blueprint:
             with TemporaryDirectory() as notes:
                 play(Quest(request.seed, request.blueprint), policy, events=app.state.events,
@@ -271,11 +275,18 @@ def store_run(request, run_id, stop):
     except RunStopped:
         status = "stopped"
         app.state.events.emit("RUN_END", terminal=False, stopped_by_user=True)
+    except game_forge.BudgetExceeded:
+        sys.settrace(None)
+        status = "failed"
+        app.state.events.emit("ERROR", error_type="STEP_BUDGET", hint="The forged game exceeded its step budget and was stopped.")
+        app.state.events.emit("RUN_END", terminal=False)
     except Exception:
         status = "failed"
         LOG.exception("Dashboard game failed")
         app.state.events.emit("ERROR", error_type="RUN_FAILED", hint="The game runner stopped unexpectedly.")
         app.state.events.emit("RUN_END", terminal=False)
+    finally:
+        sys.settrace(None)
     events = [event for event in app.state.events.history if event["type"] != "CHAT_MESSAGE"]
     end = next(event for event in reversed(events) if event["type"] == "RUN_END")
     if status == "finished" and not end.get("terminal"):
@@ -425,3 +436,11 @@ async def websocket(socket: WebSocket):
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
+
+
+try:
+    from dashboard import arcade
+except ImportError:  # the arcade module is optional
+    arcade = None
+if arcade:
+    app.include_router(arcade.build_router(GAMES, live_game))

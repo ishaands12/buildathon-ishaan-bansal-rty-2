@@ -16,7 +16,7 @@
   .dz-nav .api{color:#9babbf;font:500 12px "JetBrains Mono",ui-monospace,monospace;text-decoration:none;white-space:nowrap}
   @media(max-width:620px){.dz-nav{padding:10px 14px;gap:12px}.dz-nav .api{display:none}}`;
   document.head.append(style);
-  const pages = [['/', 'Overview'], ['/forge', 'Forge'], ['/play', 'Play'], ['/games', 'Games'],
+  const pages = [['/', 'Overview'], ['/forge', 'Forge'], ['/play', 'Watch'], ['/arcade', 'Play'], ['/games', 'Games'],
     ['/runs', 'Runs'], ['/learning', 'Learning'], ['/harness', 'Harness']];
   const nav = document.createElement('nav');
   nav.className = 'dz-nav';

@@ -25,10 +25,22 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 MAX_ATTEMPTS = 4
 PLAYTEST_SECONDS = 25
-ALLOWED_IMPORTS = {"random", "math", "copy", "collections", "itertools", "functools", "games.base"}
+# Importable modules and the members model-written code may touch. None means any public member.
+MODULE_MEMBERS = {
+    "random": {"Random"},
+    "math": None,
+    "itertools": None,
+    "copy": {"deepcopy", "copy"},
+    "collections": {"Counter", "deque", "defaultdict", "namedtuple", "OrderedDict"},
+    "functools": {"reduce", "lru_cache", "cache", "partial"},
+    "games.base": {"GameInterface"},
+}
+ALLOWED_IMPORTS = set(MODULE_MEMBERS)
+STEP_LIMIT = 40_000_000
 BANNED_NAMES = {
     "open", "exec", "eval", "compile", "__import__", "globals", "locals", "vars", "getattr",
     "setattr", "delattr", "input", "breakpoint", "exit", "quit", "help", "memoryview",
+    "BaseException", "KeyboardInterrupt", "SystemExit", "GeneratorExit",
 }
 ALLOWED_DUNDERS = {"__init__", "__name__"}
 UNSAFE_TOPICS = re.compile(
@@ -51,7 +63,8 @@ Return exactly three sections and nothing else:
 ```
 
 Rules for the module:
-- Start with `from games.base import GameInterface`. You may also import only: random, math, copy, collections, itertools, functools.
+- Start with `from games.base import GameInterface`. You may also `import random`, `import math`, `import copy`, `import itertools`, `import collections`, `import functools` (no aliases). From them use only: random.Random, anything public in math and itertools, copy.deepcopy, collections.Counter/deque/defaultdict, functools.reduce/lru_cache.
+- No try/except with a bare `except:`. No dunder attributes other than __init__. No getattr, open, eval, exec, or reflection.
 - Define exactly one class named `Game(GameInterface)` with `step_budget = <int up to 300>`.
 - Never assign game_id anywhere; the forge assigns it. Read it as self.game_id inside get_state.
 - `__init__(self, seed=0)`: build all state from `random.Random(seed)` stored on self. No globals, no I/O, no time, no network.
@@ -75,8 +88,19 @@ def slugify(name):
     return slug
 
 
+def member_allowed(module, name):
+    allowed = MODULE_MEMBERS[module]
+    return not name.startswith("_") and (allowed is None or name in allowed)
+
+
 def code_guardrails(source):
-    """Static allowlist check on model-written code. Returns a list of problems."""
+    """Static allowlist check on model-written code. Returns a list of problems.
+
+    Defence in depth, not a sandbox: only allowlisted modules and members, no
+    private or dunder attribute access outside self, no module aliasing, no
+    file, process, or reflection builtins, and no handler that could swallow
+    the run's step-budget interrupt.
+    """
     try:
         tree = ast.parse(source)
     except SyntaxError as error:
@@ -85,23 +109,77 @@ def code_guardrails(source):
     classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
     if [node.name for node in classes].count("Game") != 1:
         problems.append("Define exactly one top-level class named Game.")
+    modules = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
-                if alias.name not in ALLOWED_IMPORTS:
+                if alias.name not in ALLOWED_IMPORTS or alias.name == "games.base":
                     problems.append(f"Import of '{alias.name}' is not allowed.")
+                elif alias.asname:
+                    problems.append(f"Import '{alias.name}' without an alias.")
+                else:
+                    modules.add(alias.name)
         elif isinstance(node, ast.ImportFrom):
             if node.module not in ALLOWED_IMPORTS or node.level:
                 problems.append(f"Import from '{node.module}' is not allowed.")
-        elif isinstance(node, ast.Name) and node.id in BANNED_NAMES:
-            problems.append(f"Use of '{node.id}' is not allowed.")
-        elif isinstance(node, ast.Attribute) and node.attr.startswith("__") and node.attr not in ALLOWED_DUNDERS:
-            problems.append(f"Access to '{node.attr}' is not allowed.")
+            else:
+                for alias in node.names:
+                    if not member_allowed(node.module, alias.name):
+                        problems.append(f"'{alias.name}' may not be imported from {node.module}.")
+    bases = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute):
+            owner = node.value
+            if isinstance(owner, ast.Name) and owner.id in modules:
+                bases.add(id(owner))
+                if not member_allowed(owner.id, node.attr):
+                    problems.append(f"'{owner.id}.{node.attr}' is not an allowed member.")
+            elif node.attr.startswith("__"):
+                if node.attr not in ALLOWED_DUNDERS:
+                    problems.append(f"Access to '{node.attr}' is not allowed.")
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            if node.id in BANNED_NAMES or (node.id.startswith("__") and node.id not in ALLOWED_DUNDERS):
+                problems.append(f"Use of '{node.id}' is not allowed.")
+            elif node.id in modules and id(node) not in bases:
+                problems.append(f"Module '{node.id}' may only be used as '{node.id}.<member>'.")
+        elif isinstance(node, ast.ExceptHandler) and node.type is None:
+            problems.append("Bare 'except:' is not allowed; catch a specific exception.")
         elif isinstance(node, (ast.Global, ast.Nonlocal, ast.AsyncFunctionDef, ast.Await, ast.With, ast.AsyncWith)):
             problems.append(f"{type(node).__name__} statements are not allowed.")
     if len(source.splitlines()) > 260:
         problems.append("Module is longer than 260 lines.")
     return sorted(set(problems))
+
+
+class BudgetExceeded(BaseException):
+    """A forged game ran past its interpreter step budget."""
+
+
+def step_budget(limit=STEP_LIMIT):
+    """Trace function that interrupts runaway model-written code in the current thread."""
+    steps = 0
+
+    def tracer(frame, event, arg):
+        nonlocal steps
+        steps += 1
+        if steps > limit:
+            raise BudgetExceeded(f"Stopped after {limit:,} interpreter steps.")
+        return tracer
+
+    return tracer
+
+
+def sandbox_limits():
+    """Resource limits for the playtest subprocess (best effort, POSIX only)."""
+    try:
+        import resource
+
+        resource.setrlimit(resource.RLIMIT_CPU, (PLAYTEST_SECONDS, PLAYTEST_SECONDS))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (2_000_000, 2_000_000))
+        resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
+    except Exception:  # limits are an extra layer; the timeout still applies
+        pass
 
 
 def load_adapter(path, game_id):
@@ -200,7 +278,9 @@ def run_playtest(path, game_id):
     """Run the playtest in a separate interpreter with a hard timeout."""
     command = [sys.executable, "-B", "-m", "games.forge", "--playtest", str(path), game_id]
     try:
-        process = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=PLAYTEST_SECONDS)
+        clean = {"PATH": os.environ.get("PATH", ""), "PYTHONDONTWRITEBYTECODE": "1", "LANG": "C.UTF-8"}
+        process = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=PLAYTEST_SECONDS,
+                                 env=clean, preexec_fn=sandbox_limits if os.name == "posix" else None)
     except subprocess.TimeoutExpired:
         return [{"name": "Playtest finishes in time", "ok": False,
                  "detail": f"No result after {PLAYTEST_SECONDS}s. The game probably never ends."}]
@@ -247,8 +327,51 @@ def forge(prompt, *, data_dir, remix=None, report=lambda *_: None, model=None):
     """Build one game from a prompt. Returns the published metadata dict.
 
     report(stage, status, detail) is called as the pipeline advances so a UI can
-    show the agent working. Raises ForgeError with a user-safe message.
+    show the agent working. Raises ForgeError with a user-safe message. Every
+    build, published or not, is appended to forged/builds.jsonl.
     """
+    attempts = []
+    entry = dict(created=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), prompt=str(prompt)[:300],
+                 remix_of=remix["id"] if remix else None, status="failed", game=None)
+    try:
+        meta = build(prompt, data_dir=data_dir, remix=remix, report=report, model=model, attempts=attempts)
+        entry.update(status="published", game=meta["id"])
+        return meta
+    except ForgeError as error:
+        if not attempts:
+            entry["status"] = "declined"
+        entry["error"] = str(error)[:200]
+        raise
+    finally:
+        entry["attempts"] = [dict(attempt=item["attempt"], failure=item.get("failure", "")[:240]) for item in attempts]
+        try:
+            folder = Path(data_dir) / "forged"
+            folder.mkdir(parents=True, exist_ok=True)
+            with (folder / "builds.jsonl").open("a", encoding="utf-8") as log:
+                log.write(json.dumps(entry) + "\n")
+        except OSError:
+            pass
+
+
+def build_stats(data_dir):
+    """Counts from the build log: how often model drafts were rejected before publishing."""
+    path = Path(data_dir) / "forged" / "builds.jsonl"
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()] if path.exists() else []
+    drafts = [attempt for row in rows for attempt in row["attempts"]]
+    rejected = [attempt["failure"] for attempt in drafts if attempt["failure"]]
+    built = [row for row in rows if row["status"] != "declined"]
+    return dict(
+        builds=len(built), published=sum(row["status"] == "published" for row in rows),
+        failed=sum(row["status"] == "failed" for row in rows), declined=sum(row["status"] == "declined" for row in rows),
+        drafts=len(drafts), drafts_rejected=len(rejected),
+        rejected_by_guardrails=sum(text.startswith("Code guardrails") for text in rejected),
+        rejected_by_playtest=sum(text.startswith("Playtest") for text in rejected),
+        first_try=sum(row["status"] == "published" and len(row["attempts"]) == 1 for row in rows),
+        needed_retry=sum(row["status"] == "published" and len(row["attempts"]) > 1 for row in rows),
+    )
+
+
+def build(prompt, *, data_dir, remix, report, model, attempts):
     prompt = " ".join(str(prompt).split())
     if not 12 <= len(prompt) <= 1200:
         raise ForgeError("Describe the game in 12 to 1,200 characters.")
@@ -271,7 +394,6 @@ def forge(prompt, *, data_dir, remix=None, report=lambda *_: None, model=None):
         request = (f"Remix this existing Drizzy game. Keep what works and apply the change request.\n"
                    f"Change request: {prompt}\n\nExisting module:\n```python\n{remix['code']}\n```")
     messages = [{"role": "system", "content": CONTRACT}, {"role": "user", "content": request}]
-    attempts = []
     for attempt in range(1, MAX_ATTEMPTS + 1):
         report("write", "running", f"Attempt {attempt} of {MAX_ATTEMPTS}: the model is writing the adapter and skill.")
         started = time.time()

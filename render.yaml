@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: drizzy
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/games
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false

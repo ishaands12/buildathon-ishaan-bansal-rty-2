@@ -44,6 +44,9 @@ def core_digest():
 @pytest.mark.parametrize("snippet", [
     "import os\n", "import subprocess\n", "from pathlib import Path\n", "x = open('f')\n",
     "x = eval('1')\n", "x = ().__class__\n", "x = __import__('os')\n",
+    "import random\nx = random._os\n", "import copy\nx = copy.types\n", "import random\nr = random\n",
+    "import random as r\n", "from random import _os\n", "import collections\nx = collections.abc\n",
+    "try:\n    pass\nexcept:\n    pass\n", "x = getattr(1, 'real')\n",
 ])
 def test_code_guardrails_reject_unsafe_modules(snippet):
     assert game_forge.code_guardrails(snippet + GOOD)
@@ -74,7 +77,9 @@ def test_forge_publishes_nothing_when_every_attempt_fails_the_playtest(tmp_path,
     model = FakeModel(*[reply(broken)] * game_forge.MAX_ATTEMPTS)
     with pytest.raises(game_forge.ForgeError):
         game_forge.forge("A game that never ends, to test the gate.", data_dir=tmp_path, model=model)
-    assert not list((tmp_path / "forged").glob("*"))
+    assert not list((tmp_path / "forged").glob("*.py")) and not list((tmp_path / "forged").glob("*.json"))
+    stats = game_forge.build_stats(tmp_path)
+    assert stats["failed"] == 1 and stats["drafts_rejected"] == game_forge.MAX_ATTEMPTS
 
 
 @pytest.mark.parametrize("prompt", [
