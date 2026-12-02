@@ -13,4 +13,4 @@ services:
       - key: HARNESS_BASE_URL
         value: https://api.openai.com/v1
       - key: HARNESS_MODEL
-        value: gpt-4o-mini
+        value: gpt-4.1-mini

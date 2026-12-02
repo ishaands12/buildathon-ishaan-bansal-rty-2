@@ -108,7 +108,7 @@ uvicorn dashboard.server:app --host 127.0.0.1 --port 8765
 # open http://127.0.0.1:8765
 ```
 
-Watching, playing, replay and the library work offline. The Forge, the model player, the Coach and the Director need a model key: copy `.env.example` to `.env` and set `HARNESS_API_KEY` (any OpenAI-compatible provider) or `GEMINI_API_KEY`. Keep keys out of Git.
+Watching, playing, replay and the library work offline. The Forge, the model player, the Coach and the Director need a model key: copy `.env.example` to `.env` and set `HARNESS_API_KEY`, `HARNESS_BASE_URL` and `HARNESS_MODEL` (any OpenAI-compatible provider; the live site uses OpenAI `gpt-4.1-mini`) or `GEMINI_API_KEY`. Keep keys out of Git.
 
 One command runs a full seeded 2048 game on the harness in the terminal:
 
@@ -120,7 +120,7 @@ python3 -m harness.agent_loop --demo-corruption --trace out/2048-rollback.jsonl
 python3 -m harness.agent_loop --model              # the model proposes moves
 ```
 
-To deploy, use the Render button above (it reads `render.yaml` and the `Dockerfile`) and set `GEMINI_API_KEY`. Any Docker host with WebSocket support works.
+To deploy, use the Render button above (it reads `render.yaml` and the `Dockerfile`) and set `HARNESS_API_KEY`. Any Docker host with WebSocket support works.
 
 ## How we checked for bias and harm
 
@@ -149,6 +149,6 @@ The suite covers game rules, hidden-state isolation, recovery and rollback, the 
 
 ## Built with
 
-Python, FastAPI, Uvicorn, WebSockets, SQLite, the OpenAI Python SDK against Gemini 3.5 Flash-Lite's OpenAI-compatible API, python-dotenv, pytest, Playwright, ffmpeg, matplotlib and Google Fonts. All games are original implementations. Coding agents: Codex (GPT-6) for the start commit and the first build, then Claude Code. Everything in this repo was built on 2 December 2026 during the event.
+Python, FastAPI, Uvicorn, WebSockets, SQLite, the OpenAI Python SDK (OpenAI `gpt-4.1-mini` on the live site, Gemini 3.5 Flash-Lite and a local `qwen2.5-coder` during the build), python-dotenv, pytest, Playwright, ffmpeg, matplotlib and Google Fonts. All games are original implementations. Coding agents: Codex (GPT-6) for the start commit and the first build, then Claude Code. Everything in this repo was built on 2 December 2026 during the event.
 
 Planning records, gate notes and the acceptance checklist are in [`.planning/`](.planning/).

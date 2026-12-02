@@ -323,7 +323,8 @@ def store_run(request, run_id, stop):
             trial = evaluate(workspace, request.game, reason=reason, run_id=run_id, event_ids=evidence)
             if trial:
                 outcome = "promoted" if trial["promoted"] else "rejected"
-                hint = f"Replay gate {outcome} policy weight {trial['candidate']} after three paired seeds."
+                seeds = "24 confirmation seeds" if trial.get("stage") == "confirm" else "the screening seeds"
+                hint = f"Replay gate {outcome} policy candidate {trial['candidate']} on {seeds}."
             else:
                 hint = "All policy candidates have been compared against the active policy."
             decision = app.state.events.emit("POLICY_DECISION", hint=hint, related_ids=evidence)
