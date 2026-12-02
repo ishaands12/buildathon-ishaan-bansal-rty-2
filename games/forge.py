@@ -313,13 +313,15 @@ class ForgeModel:
 
     def write(self, messages):
         last = None
-        for model in self.models:
-            try:
-                response = self.policy.client.chat.completions.create(
-                    model=model, messages=messages, temperature=0.4, max_tokens=6000)
-                return (response.choices[0].message.content or ""), model
-            except Exception as error:  # provider errors vary by backend
-                last = error
+        for pause in (0, 2, 5):
+            time.sleep(pause)
+            for model in self.models:
+                try:
+                    response = self.policy.client.chat.completions.create(
+                        model=model, messages=messages, temperature=0.4, max_tokens=6000)
+                    return (response.choices[0].message.content or ""), model
+                except Exception as error:  # provider errors vary by backend
+                    last = error
         raise ForgeError(f"The model provider is unavailable ({type(last).__name__}). Try again in a moment.")
 
 
@@ -338,7 +340,9 @@ def forge(prompt, *, data_dir, remix=None, report=lambda *_: None, model=None):
         entry.update(status="published", game=meta["id"])
         return meta
     except ForgeError as error:
-        if not attempts:
+        if "provider is unavailable" in str(error) or "No model is configured" in str(error):
+            entry["status"] = "unavailable"
+        elif not attempts:
             entry["status"] = "declined"
         entry["error"] = str(error)[:200]
         raise
@@ -359,7 +363,7 @@ def build_stats(data_dir):
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()] if path.exists() else []
     drafts = [attempt for row in rows for attempt in row["attempts"]]
     rejected = [attempt["failure"] for attempt in drafts if attempt["failure"]]
-    built = [row for row in rows if row["status"] != "declined"]
+    built = [row for row in rows if row["status"] in {"published", "failed"}]
     return dict(
         builds=len(built), published=sum(row["status"] == "published" for row in rows),
         failed=sum(row["status"] == "failed" for row in rows), declined=sum(row["status"] == "declined" for row in rows),

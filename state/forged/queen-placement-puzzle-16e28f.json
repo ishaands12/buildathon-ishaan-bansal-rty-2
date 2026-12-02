@@ -1,0 +1,121 @@
+{
+ "id": "queen-placement-puzzle-16e28f",
+ "name": "Queen Placement Puzzle",
+ "prompt": "Place queens on a 6x6 board one at a time so that no two attack each other. A move is 'row,col'. Score is the number of queens placed. The game ends when no safe square is left.",
+ "skill": "Place up to 6 queens on a 6x6 board one at a time so that no two attack each other.\nThe game is played on a 6x6 grid initially filled with empty cells represented as \"\".\nA move is a string in the format 'row,col' where row and col are integers from 0 to 5.\nlegal_moves returns all currently empty cells that do not share a row, column, or diagonal with any existing queen.\nsimulate_move allows you to test placing a queen on a square without modifying the actual game.\nrank_preview evaluates a simulated state, usually higher for more queens placed and more remaining legal moves.\nThe game ends when no safe squares are left or all 6 queens are successfully placed.\nScore is the total number of queens currently on the board.",
+ "attempts": [
+  {
+   "attempt": 1,
+   "model": "gemini-3.5-flash-lite",
+   "seconds": 3.7,
+   "lines": 124,
+   "checks": [
+    {
+     "name": "State has the public contract keys",
+     "ok": true,
+     "detail": "missing []"
+    },
+    {
+     "name": "State avoids reserved keys",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Grid is a rectangular 2D list",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "State is JSON-safe",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Opening offers legal string moves",
+     "ok": true,
+     "detail": "['0,0', '0,1', '0,2', '0,3', '0,4', '0,5']"
+    },
+    {
+     "name": "simulate_move returns resulting_state and reward_delta",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "simulate_move leaves the live game and RNG untouched",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Illegal moves raise ValueError",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "apply_move reports ok, new_state, and a consistent reward_delta",
+     "ok": true,
+     "detail": "{'ok': True, 'reward_delta': 1}"
+    },
+    {
+     "name": "move_count advances",
+     "ok": true,
+     "detail": "0 -> 1"
+    },
+    {
+     "name": "Three full harness games end within step_budget",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 5, 'moves': 5, 'rejected': 0, 'terminal': True, 'status': 'Game over. No safe squares left.'}, {'seed': 1, 'score': 5, 'moves': 5, 'rejected': 0, 'terminal': True, 'status': 'Game over. No safe squares left.'}, {'seed': 2, 'score': 5, 'moves': 5, 'rejected': 0, 'terminal': True"
+    },
+    {
+     "name": "The verifier accepted every move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 5, 'moves': 5, 'rejected': 0, 'terminal': True, 'status': 'Game over. No safe squares left.'}, {'seed': 1, 'score': 5, 'moves': 5, 'rejected': 0, 'terminal': True, 'status': 'Game over. No safe squares left.'}, {'seed': 2, 'score': 5, 'moves': 5, 'rejected': 0, 'terminal': True"
+    },
+    {
+     "name": "A repeated seed reproduces the same game",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Games last more than one move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 5, 'moves': 5, 'rejected': 0, 'terminal': True, 'status': 'Game over. No safe squares left.'}, {'seed': 1, 'score': 5, 'moves': 5, 'rejected': 0, 'terminal': True, 'status': 'Game over. No safe squares left.'}, {'seed': 2, 'score': 5, 'moves': 5, 'rejected': 0, 'terminal': True"
+    },
+    {
+     "name": "playtest-summary",
+     "ok": true,
+     "detail": "[{\"seed\": 0, \"score\": 5, \"moves\": 5, \"rejected\": 0, \"terminal\": true, \"status\": \"Game over. No safe squares left.\"}, {\"seed\": 1, \"score\": 5, \"moves\": 5, \"rejected\": 0, \"terminal\": true, \"status\": \"Game over. No safe squares left.\"}, {\"seed\": 2, \"score\": 5, \"moves\": 5, \"rejected\": 0, \"terminal\": true, \"status\": \"Game over. No safe squares left.\"}]"
+    }
+   ]
+  }
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "created": "2026-12-02T12:17:19Z",
+ "remix_of": null,
+ "playtest": [
+  {
+   "seed": 0,
+   "score": 5,
+   "moves": 5,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Game over. No safe squares left."
+  },
+  {
+   "seed": 1,
+   "score": 5,
+   "moves": 5,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Game over. No safe squares left."
+  },
+  {
+   "seed": 2,
+   "score": 5,
+   "moves": 5,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Game over. No safe squares left."
+  }
+ ],
+ "lines": 124
+}

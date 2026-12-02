@@ -1,0 +1,121 @@
+{
+ "id": "four-disc-hanoi-4134be",
+ "name": "Four Disc Hanoi",
+ "prompt": "Tower of Hanoi with four discs on three pegs. A move is 'A>B' style. Score is the number of discs on the last peg. Show the pegs as a grid. Cap at 60 moves.",
+ "skill": "Tower of Hanoi played with four discs across three pegs labeled A, B, and C.\nThe objective is to move all four discs to the target peg C.\nA legal move is formatted as 'X>Y' where X and Y are distinct peg letters among A, B, and C, meaning move the top disc from peg X to peg Y.\nYou cannot place a larger disc onto a smaller disc.\nUse `legal_moves()` to check all available moves at the current state.\nUse `simulate_move(move)` to look ahead without altering the live game state.\nA good move strategy follows recursive subproblems to transfer the stack efficiently while never putting a larger disc on a smaller one.\nThe game ends when all 4 discs are on peg C, or when the step budget of 60 moves is exhausted.",
+ "attempts": [
+  {
+   "attempt": 1,
+   "model": "gemini-3.5-flash-lite",
+   "seconds": 2.9,
+   "lines": 94,
+   "checks": [
+    {
+     "name": "State has the public contract keys",
+     "ok": true,
+     "detail": "missing []"
+    },
+    {
+     "name": "State avoids reserved keys",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Grid is a rectangular 2D list",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "State is JSON-safe",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Opening offers legal string moves",
+     "ok": true,
+     "detail": "['A>B', 'A>C']"
+    },
+    {
+     "name": "simulate_move returns resulting_state and reward_delta",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "simulate_move leaves the live game and RNG untouched",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Illegal moves raise ValueError",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "apply_move reports ok, new_state, and a consistent reward_delta",
+     "ok": true,
+     "detail": "{'ok': True, 'reward_delta': 0}"
+    },
+    {
+     "name": "move_count advances",
+     "ok": true,
+     "detail": "0 -> 1"
+    },
+    {
+     "name": "Three full harness games end within step_budget",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 1, 'moves': 60, 'rejected': 0, 'terminal': True, 'status': 'Game over'}, {'seed': 1, 'score': 1, 'moves': 60, 'rejected': 0, 'terminal': True, 'status': 'Game over'}, {'seed': 2, 'score': 1, 'moves': 60, 'rejected': 0, 'terminal': True, 'status': 'Game over'}]"
+    },
+    {
+     "name": "The verifier accepted every move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 1, 'moves': 60, 'rejected': 0, 'terminal': True, 'status': 'Game over'}, {'seed': 1, 'score': 1, 'moves': 60, 'rejected': 0, 'terminal': True, 'status': 'Game over'}, {'seed': 2, 'score': 1, 'moves': 60, 'rejected': 0, 'terminal': True, 'status': 'Game over'}]"
+    },
+    {
+     "name": "A repeated seed reproduces the same game",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Games last more than one move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 1, 'moves': 60, 'rejected': 0, 'terminal': True, 'status': 'Game over'}, {'seed': 1, 'score': 1, 'moves': 60, 'rejected': 0, 'terminal': True, 'status': 'Game over'}, {'seed': 2, 'score': 1, 'moves': 60, 'rejected': 0, 'terminal': True, 'status': 'Game over'}]"
+    },
+    {
+     "name": "playtest-summary",
+     "ok": true,
+     "detail": "[{\"seed\": 0, \"score\": 1, \"moves\": 60, \"rejected\": 0, \"terminal\": true, \"status\": \"Game over\"}, {\"seed\": 1, \"score\": 1, \"moves\": 60, \"rejected\": 0, \"terminal\": true, \"status\": \"Game over\"}, {\"seed\": 2, \"score\": 1, \"moves\": 60, \"rejected\": 0, \"terminal\": true, \"status\": \"Game over\"}]"
+    }
+   ]
+  }
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "created": "2026-12-02T12:18:53Z",
+ "remix_of": null,
+ "playtest": [
+  {
+   "seed": 0,
+   "score": 1,
+   "moves": 60,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Game over"
+  },
+  {
+   "seed": 1,
+   "score": 1,
+   "moves": 60,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Game over"
+  },
+  {
+   "seed": 2,
+   "score": 1,
+   "moves": 60,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Game over"
+  }
+ ],
+ "lines": 94
+}

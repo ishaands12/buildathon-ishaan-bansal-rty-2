@@ -118,8 +118,11 @@
     if (!runId) return report(Error('Start or select a run first.'));
     try {
       await request('/runs/' + encodeURIComponent(runId) + '/messages', {
-        message:$('chat-text').value, event_id:Number($('chat-event').value) || null
+        message:$('chat-text').value, event_id:Number($('chat-event').value) || null,
+        ask_coach:Boolean($('ask-coach')?.checked)
       });
+      const asked = runId;
+      for (const wait of [3000, 7000, 12000]) setTimeout(() => { if (runId === asked) select(asked); }, wait);
       $('chat-text').value = '';
       await select(runId);
     } catch (error) { report(error); }

@@ -11,11 +11,32 @@
   <div class="page-head">
     <p class="eyebrow">Evidence</p>
     <h1>What is proven, <em>and what is not.</em></h1>
-    <p class="lede">Two separate questions. Does the harness make a model play better? Yes, measured below. Does the harness get better the more it plays? Not yet: the gate that would promote a better policy has rejected every candidate so far.</p>
+    <p class="lede" id="lede">Two separate questions. Does the harness make a model play better? Does the harness get better the more it plays? Each has its own experiment below, with the method, the raw numbers, and what the result does not show.</p>
   </div>
 
-  <section class="block" style="margin-top:0">
-    <h2>1 · Harness versus bare model</h2>
+  <section class="block" style="margin-top:0" id="fair-block">
+    <h2>1 · Same model, with and without the harness</h2>
+    <p class="sub" id="fair-method">A per-turn, paired comparison on 2048. Loading.</p>
+    <div class="grid g2">
+      <div class="card"><table id="fair-table"><tr><td class="muted">This experiment has not been run on this server yet.</td></tr></table>
+        <p id="fair-paired" style="margin-top:12px"></p><div id="fair-notes"></div></div>
+      <div class="card"><p class="eyebrow">Mean score after the turn cap</p><div class="bars" id="fair-bars"></div></div>
+    </div>
+  </section>
+
+  <section class="block" id="learn-block">
+    <h2>2 · Learning across runs</h2>
+    <p class="sub" id="learn-method">Loading.</p>
+    <div class="grid g4" id="learn-stats"></div>
+    <p class="note" id="learn-verdict" style="margin:14px 0" hidden></p>
+    <div class="grid g2">
+      <div class="card"><p class="eyebrow">Candidates the gate tested</p><div style="max-height:360px;overflow:auto"><table id="learn-search"></table></div><div id="learn-notes"></div></div>
+      <div class="card"><p class="eyebrow">Score by game, online versus frozen</p><img class="fig" src="/pilot.png" alt="Chart of the learning pilot: cumulative mean score of the online policy and the frozen baseline by game, with promotions marked."></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Earlier benchmark · one plan per seed</h2>
     <p class="sub">Ten paired 2048 seeds. Same model and starting boards, one plan per seed and condition, no injected failures.</p>
     <div class="grid g2">
       <div class="card"><table id="bench"><tr><td class="muted">Loading</td></tr></table>
@@ -25,24 +46,18 @@
   </section>
 
   <section class="block">
-    <h2>2 · Learning across runs: 1,000-game pilot</h2>
-    <p class="sub">After each game the replay gate tests one candidate policy on three fixed seeds. It promotes only if the candidate improves on at least one seed and regresses on none.</p>
-    <div class="grid g4" id="pilot"></div>
-    <p class="note" style="margin:14px 0">Result: zero improvement. All four candidates regressed on at least one gate seed, so the policy stayed at version 0 and the online and frozen conditions scored the same. The gate has shown it can reject worse changes. It has not yet shown a gain.</p>
-    <div class="grid g2">
-      <div class="card"><p class="eyebrow">Pilot candidates</p><table id="trials"></table></div>
-      <div class="card"><p class="eyebrow">Score by game, online versus frozen</p><img class="fig" src="/pilot.png" alt="Line chart of 1,000 pilot games. The online and frozen policy lines overlap exactly, showing zero gain."></div>
-    </div>
+    <h2>First learning attempt · zero gain</h2>
+    <p class="sub">The first gate tested one candidate per game on three fixed seeds and promoted only with no regression on any seed. Over 1,000 games it promoted nothing: 0 of 4 candidates, zero paired gain. Two faults were found afterwards: a run still alive at the attempt cap with a higher score was counted as a regression, and three seeds are too few for a game this noisy. Experiment 2 above is the corrected version.</p>
   </section>
 
   <section class="block">
-    <h2>3 · Live policy state on this server</h2>
+    <h2>Live policy state on this server</h2>
     <p class="sub">Updated after every ordinary run. Rejected trials stay visible. A promoted policy can be rolled back from the Play page.</p>
     <div class="card"><table id="policies"><tr><td class="muted">Loading</td></tr></table></div>
   </section>
 
   <section class="block">
-    <h2>4 · What does improve inside a run</h2>
+    <h2>What improves inside a run</h2>
     <div class="grid g3">
       <div class="card"><span class="n">RECOVERY</span><h3>Errors change behaviour</h3><p>Three rejected moves trigger a strategy rewrite. The next accepted move is logged as a recovery linked to the errors.</p></div>
       <div class="card"><span class="n">ROLLBACK</span><h3>Bad results are undone</h3><p>A result that differs from the isolated prediction fires VERIFY_FAIL and restores the board and random state.</p></div>
@@ -69,15 +84,39 @@ get('/api/v1/evidence').then(data => {
       el('div', {class: 'bare'}, `seed ${seed} bare`, el('s', {style: `width:${100 * score / top}%`}), num(score)),
       el('div', {}, `seed ${seed} harness`, el('s', {style: `width:${100 * b.harnessed.scores[seed] / top}%`}), num(b.harnessed.scores[seed]))]));
   }
-  const p = data.pilot;
-  if (p) {
-    const stat = (value, label) => el('div', {class: 'card'}, el('div', {class: 'stat'}, String(value), el('small', {}, label)));
-    $('pilot').replaceChildren(stat(num(p.games), 'games played'), stat(num(p.scores_online_mean), 'average score, both conditions'),
-      stat(`${p.trials.filter(t => t.promoted).length} of ${p.trials.length}`, 'candidates promoted'), stat(num(p.paired_mean_delta), 'paired score gain'));
-    $('trials').replaceChildren(el('tr', {}, el('th', {class: 'num'}, 'Weight'), ...p.gate_seeds.map(seed => el('th', {class: 'num'}, 'Seed ' + seed)), el('th', {}, 'Gate')), ...p.trials.map(trialRow));
+  const stat = (value, label) => el('div', {class: 'card'}, el('div', {class: 'stat'}, String(value), el('small', {}, label)));
+  const notes = list => (list || []).map(text => el('p', {class: 'muted', style: 'font-size:13px;margin-top:8px'}, '• ' + text));
+  const f = data.fair;
+  if (f) {
+    $('fair-method').textContent = `${f.method} Model: ${f.model}. ${f.seeds.length} seeds, cap of ${f.turn_cap} proposals per game.`;
+    const arms = Object.values(f.arms);
+    $('fair-table').replaceChildren(el('tr', {}, el('th', {}, 'Arm'), el('th', {class: 'num'}, 'Games'), el('th', {class: 'num'}, 'Mean score'), el('th', {class: 'num'}, 'Illegal proposals')),
+      ...arms.map(arm => el('tr', {}, el('td', {}, arm.label), el('td', {class: 'num'}, String(arm.runs.length)), el('td', {class: 'num'}, num(arm.mean_score)), el('td', {class: 'num'}, String(arm.illegal_total)))));
+    const top = Math.max(...arms.map(arm => arm.mean_score), 1);
+    $('fair-bars').replaceChildren(...arms.map(arm => el('div', {class: arm.label.includes('harness') || arm.label.includes('Harness') ? '' : 'bare'}, arm.label, el('s', {style: `width:${100 * arm.mean_score / top}%`}), num(arm.mean_score))));
+    const a = f.paired.harness_model_vs_bare_model, b = f.paired.harness_model_vs_harness_lookahead;
+    $('fair-paired').textContent = `Model + harness versus model alone: ${a.mean_delta >= 0 ? '+' : ''}${num(a.mean_delta)} points per seed (${a.wins} wins, ${a.losses} losses, ${a.ties} ties). ` +
+      `Model + harness versus harness with no model: ${b.mean_delta >= 0 ? '+' : ''}${num(b.mean_delta)} (${b.wins} wins, ${b.losses} losses, ${b.ties} ties).`;
+    $('fair-notes').replaceChildren(...notes(f.notes));
+  }
+  const l = data.learning;
+  if (l) {
+    $('learn-method').textContent = `${l.method} Gate: ${l.gate.rule}`;
+    const h = l.heldout;
+    $('learn-stats').replaceChildren(stat(num(l.pilot.games), 'pilot games'), stat(`${l.pilot.promotions} of ${l.pilot.trials}`, 'candidates promoted'),
+      stat(`${h.paired_mean_delta >= 0 ? '+' : ''}${num(h.paired_mean_delta)}`, `paired gain on ${h.seeds} held-out seeds`), stat(`${num(h.ci95[0])} to ${num(h.ci95[1])}`, '95% interval of that gain'));
+    $('learn-verdict').hidden = false;
+    $('learn-verdict').textContent = `${l.verdict} Held-out: baseline ${num(h.baseline_mean)}, tuned ${num(h.tuned_mean)}; ${h.wins} wins, ${h.losses} losses, ${h.ties} ties.`;
+    $('learn-search').replaceChildren(el('tr', {}, el('th', {class: 'num'}, 'Step'), el('th', {}, 'Candidate'), el('th', {class: 'num'}, 'Gate Δ'), el('th', {class: 'num'}, 'W–L'), el('th', {}, 'Gate')),
+      ...l.search.map(t => el('tr', {}, el('td', {class: 'num'}, String(t.step)), el('td', {class: 'mono'}, typeof t.candidate === 'string' ? t.candidate : JSON.stringify(t.candidate)),
+        el('td', {class: 'num'}, num(t.gate_mean_delta)), el('td', {class: 'num'}, `${t.gate_wins}–${t.gate_losses}`),
+        el('td', {}, el('span', {class: 'tag ' + (t.promoted ? 'lime' : 'red')}, t.promoted ? 'promoted' : 'rejected')))));
+    $('learn-notes').replaceChildren(...notes(l.notes));
+  } else {
+    $('learn-method').textContent = 'The corrected learning experiment has not been run on this server yet. The first attempt is reported below.';
   }
   const rows = Object.entries(data.policies).map(([game, policy]) => el('tr', {}, el('td', {}, game), el('td', {class: 'num'}, 'v' + policy.version),
-    el('td', {class: 'num'}, String(policy.weight)), el('td', {class: 'num'}, String(policy.trials.length)),
+    el('td', {class: 'num mono'}, typeof policy.weight === 'object' ? JSON.stringify(policy.weight) : String(policy.weight)), el('td', {class: 'num'}, String(policy.trials.length)),
     el('td', {class: 'num'}, String(policy.trials.filter(t => t.promoted).length))));
   $('policies').replaceChildren(el('tr', {}, el('th', {}, 'Game'), el('th', {class: 'num'}, 'Policy'), el('th', {class: 'num'}, 'Weight'), el('th', {class: 'num'}, 'Trials'), el('th', {class: 'num'}, 'Promoted')), ...rows);
 });

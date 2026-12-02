@@ -7,11 +7,12 @@ COMPONENTS = {
     "ERROR": "Guardrails", "VERIFY_FAIL": "Verifier", "MOVE_VERIFIED": "Verifier",
     "BUDGET": "Guardrails", "STRATEGY": "Memory", "MEMORY_LOADED": "Memory",
     "CRITIC": "Coach", "RECOVERY": "Coach", "POLICY_TRIAL": "Coach",
-    "POLICY_DECISION": "Coach", "CHAT_MESSAGE": "Cross-chat",
+    "POLICY_DECISION": "Coach", "CHAT_MESSAGE": "Cross-chat", "MODEL_MOVE": "Model",
+    "MODEL_BUDGET": "Model", "MODEL_UNAVAILABLE": "Model", "LESSON_SAVED": "Memory",
 }
 LEVELS = {
     "ERROR": "error", "VERIFY_FAIL": "error", "BUDGET": "warning",
-    "MODEL_UNAVAILABLE": "warning", "TOOL_CALL": "debug", "MOVE_VERIFIED": "debug",
+    "MODEL_UNAVAILABLE": "warning", "MODEL_BUDGET": "warning", "TOOL_CALL": "debug", "MOVE_VERIFIED": "debug",
 }
 
 

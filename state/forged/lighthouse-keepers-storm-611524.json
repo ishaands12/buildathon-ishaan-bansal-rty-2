@@ -1,0 +1,121 @@
+{
+ "id": "lighthouse-keepers-storm-611524",
+ "name": "Lighthouse Keepers Storm",
+ "prompt": "Personalise this game for a player whose style is 'Improviser'. Offer bold, high-risk moves with a larger reward next to safe ones. This player wins most games, so raise the difficulty: a larger grid, a tighter move cap, or a stronger opponent. Give it a storyline about a lighthouse keeper in a storm: the status sentence must narrate the story and change with progress, with at least five distinct story beats from opening to ending, and different endings for a strong and a weak result. Name the game after the story.",
+ "skill": "Navigate the raging storm as the lighthouse keeper on a larger 8x8 grid within a tight 20-step budget.\nUse legal_moves to get directions (up, down, left, right) or bold leap moves (leap_up, leap_down, leap_left, leap_right) that jump two spaces.\nBold leaps are high-risk, high-reward: jumping onto a beacon yields a massive reward, but hitting a storm surge penalty is severe.\nSimulate moves using simulate_move to weigh safe steps against bold leaps for maximum score before time runs out.\nA good move balances quick progress toward remaining beacons while managing the severe storm penalties.",
+ "attempts": [
+  {
+   "attempt": 1,
+   "model": "gemini-3.5-flash-lite",
+   "seconds": 4.8,
+   "lines": 177,
+   "checks": [
+    {
+     "name": "State has the public contract keys",
+     "ok": true,
+     "detail": "missing []"
+    },
+    {
+     "name": "State avoids reserved keys",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Grid is a rectangular 2D list",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "State is JSON-safe",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Opening offers legal string moves",
+     "ok": true,
+     "detail": "['up', 'down', 'left', 'right', 'leap_up', 'leap_right']"
+    },
+    {
+     "name": "simulate_move returns resulting_state and reward_delta",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "simulate_move leaves the live game and RNG untouched",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Illegal moves raise ValueError",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "apply_move reports ok, new_state, and a consistent reward_delta",
+     "ok": true,
+     "detail": "{'ok': True, 'reward_delta': 0}"
+    },
+    {
+     "name": "move_count advances",
+     "ok": true,
+     "detail": "0 -> 1"
+    },
+    {
+     "name": "Three full harness games end within step_budget",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 135, 'moves': 20, 'rejected': 0, 'terminal': True, 'status': 'The storm clears entirely; the great beacon shines eternally, saving countless ships!'}, {'seed': 1, 'score': 115, 'moves': 20, 'rejected': 0, 'terminal': True, 'status': 'The storm overpowers the coast; the light fl"
+    },
+    {
+     "name": "The verifier accepted every move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 135, 'moves': 20, 'rejected': 0, 'terminal': True, 'status': 'The storm clears entirely; the great beacon shines eternally, saving countless ships!'}, {'seed': 1, 'score': 115, 'moves': 20, 'rejected': 0, 'terminal': True, 'status': 'The storm overpowers the coast; the light fl"
+    },
+    {
+     "name": "A repeated seed reproduces the same game",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Games last more than one move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 135, 'moves': 20, 'rejected': 0, 'terminal': True, 'status': 'The storm clears entirely; the great beacon shines eternally, saving countless ships!'}, {'seed': 1, 'score': 115, 'moves': 20, 'rejected': 0, 'terminal': True, 'status': 'The storm overpowers the coast; the light fl"
+    },
+    {
+     "name": "playtest-summary",
+     "ok": true,
+     "detail": "[{\"seed\": 0, \"score\": 135, \"moves\": 20, \"rejected\": 0, \"terminal\": true, \"status\": \"The storm clears entirely; the great beacon shines eternally, saving countless ships!\"}, {\"seed\": 1, \"score\": 115, \"moves\": 20, \"rejected\": 0, \"terminal\": true, \"status\": \"The storm overpowers the coast; the light flickers out in the dark night.\"}, {\"seed\": 2, \"score\": 115, \"moves\": 20, \"rejected\": 0, \"terminal\": true, \"status\": \"The storm overpowers the coast; the light flickers out in the dark night.\"}]"
+    }
+   ]
+  }
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "created": "2026-12-02T12:24:09Z",
+ "remix_of": "grid-treasure-hunt-2601b9",
+ "playtest": [
+  {
+   "seed": 0,
+   "score": 135,
+   "moves": 20,
+   "rejected": 0,
+   "terminal": true,
+   "status": "The storm clears entirely; the great beacon shines eternally, saving countless ships!"
+  },
+  {
+   "seed": 1,
+   "score": 115,
+   "moves": 20,
+   "rejected": 0,
+   "terminal": true,
+   "status": "The storm overpowers the coast; the light flickers out in the dark night."
+  },
+  {
+   "seed": 2,
+   "score": 115,
+   "moves": 20,
+   "rejected": 0,
+   "terminal": true,
+   "status": "The storm overpowers the coast; the light flickers out in the dark night."
+  }
+ ],
+ "lines": 177
+}

@@ -9,7 +9,8 @@ import sys
 import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import Event
+from threading import Event, Thread
+from typing import Literal
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
@@ -23,8 +24,9 @@ from games.quest import Blueprint, DEFAULT_QUEST, Quest, shortest
 from games.wordle import WORDS, Wordle
 from dashboard.workspace import Workspace, evaluate, weighted_move
 from dashboard.telemetry import envelope, trial_evidence
+from dashboard import agents
 from harness.agent_loop import play
-from harness.memory import NOTES
+from harness.memory import NOTES, Memory
 from harness.events import Events
 
 
@@ -73,6 +75,7 @@ class RunRequest(BaseModel):
     game: str = DEFAULT_GAME
     seed: int = DEFAULT_SEED
     inject_failure: bool = False
+    player: Literal["lookahead", "model"] = "lookahead"
     delay: float = Field(0.055, ge=0, le=1)
     blueprint: Blueprint | None = None
 
@@ -81,6 +84,7 @@ class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     message: str = Field(min_length=1, max_length=800)
     event_id: int | None = Field(None, gt=0)
+    ask_coach: bool = False
 
 
 def private_answer():
@@ -112,7 +116,7 @@ def home():
 def page(page: str):
     if page in PAGES and page:
         return FileResponse(STATIC / PAGES[page])
-    if page in {"app.css", "app.js", "workspace.js", "pilot.png"}:
+    if page in {"app.css", "app.js", "workspace.js", "pilot.png", "director.js", "demo.mp4"}:
         return FileResponse(STATIC / page)
     raise HTTPException(404, "Page unavailable")
 
@@ -129,7 +133,7 @@ def workspace_script():
 
 @app.get("/api/games")
 def games():
-    return {"games": list(GAMES), "default": DEFAULT_GAME, "seed": DEFAULT_SEED}
+    return {"games": list(GAMES), "default": DEFAULT_GAME, "seed": DEFAULT_SEED, "model": agents.configured()}
 
 
 class ForgeRequest(BaseModel):
@@ -254,10 +258,19 @@ def store_run(request, run_id, stop):
     app.state.events.run_id = run_id
     weight = app.state.workspace.policy(request.game)["weight"]
 
+    live = None
+    if request.player == "model" and not request.blueprint:
+        live = agents.LivePlayer(agents.Brain(), app.state.events)
+
     def policy(state, moves, tools):
         if stop.is_set():
             raise RunStopped
+        if live:
+            return live(state, moves, tools)
         return weighted_move(state, moves, tools, weight)
+
+    if live:
+        policy.critique = live.critique
 
     workspace = app.state.workspace
     status = "finished"
@@ -292,7 +305,17 @@ def store_run(request, run_id, stop):
     if status == "finished" and not end.get("terminal"):
         status = "capped"
     workspace.message(run_id, "Player", f"Run {status}. Inspect the replay for the final state.", end["id"])
-    if status in {"finished", "capped"} and not request.blueprint:
+    if live and status in {"finished", "capped"}:
+        try:
+            memory = Memory.load(request.game, app.state.notes_dir)
+            lesson = agents.write_lesson(live.brain, request.game, end, memory.note)
+            if lesson:
+                memory.add_lesson("Coach: " + lesson)
+                saved = app.state.events.emit("LESSON_SAVED", hint="Saved for the next run: " + lesson)
+                app.state.events.say("Coach · model", "Lesson saved for the next run: " + lesson, saved["id"])
+        except Exception:
+            LOG.exception("Lesson step failed")
+    if status in {"finished", "capped"} and not request.blueprint and not live:
         reason, evidence = trial_evidence(events, injected_failure=request.inject_failure)
         app.state.events.emit("POLICY_TRIAL", hint=f"Testing a policy candidate after {reason}.",
                               related_ids=evidence)
@@ -323,6 +346,8 @@ async def start_run(request: RunRequest):
         raise HTTPException(422, "Unknown game")
     if app.state.runner and not app.state.runner.done():
         raise HTTPException(409, "A run is already active")
+    if request.player == "model" and not agents.configured():
+        raise HTTPException(503, "No model is configured on this server.")
     if request.blueprint:
         if request.game != "quest" or request.inject_failure:
             raise HTTPException(422, "Blueprints are for ordinary Quest runs.")
@@ -374,7 +399,25 @@ def add_message(run_id: UUID, request: ChatRequest):
     item = app.state.workspace.message(str(run_id), "Collaborator", request.message.strip(), request.event_id)
     if str(run_id) == app.state.events.run_id:
         app.state.events.emit("CHAT_MESSAGE", run_id=str(run_id), message=item)
+    if request.ask_coach and agents.configured():
+        Thread(target=coach_answer, args=(str(run_id), events, request.message.strip()), daemon=True).start()
     return item
+
+
+def coach_answer(run_id, events, question):
+    """The Coach answers a collaborator's question from this run's events."""
+    try:
+        thread = [f"{item['role']}: {item['message']}" for item in app.state.workspace.conversation(run_id)]
+        text, event_id = agents.coach_reply(agents.Brain(), events, question, thread)
+        item = app.state.workspace.message(run_id, "Coach · model", text, event_id)
+        if run_id == app.state.events.run_id:
+            app.state.events.emit("CHAT_MESSAGE", run_id=run_id, message=item)
+    except Exception:
+        LOG.exception("Coach reply failed")
+        item = app.state.workspace.message(run_id, "Coach · model",
+                                           "I could not reach the model just now, so I have no answer. Ask again in a moment.")
+        if run_id == app.state.events.run_id:
+            app.state.events.emit("CHAT_MESSAGE", run_id=run_id, message=item)
 
 
 @app.get("/api/v1/policies/{game}")
@@ -444,3 +487,10 @@ except ImportError:  # the arcade module is optional
     arcade = None
 if arcade:
     app.include_router(arcade.build_router(GAMES, live_game))
+
+
+async def start_remix(game_id, prompt):
+    return await start_forge(ForgeRequest(prompt=prompt, remix_of=game_id))
+
+
+app.include_router(agents.build_router(GAMES, start_remix))

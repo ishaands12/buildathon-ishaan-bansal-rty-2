@@ -1,0 +1,121 @@
+{
+ "id": "grid-treasure-hunt-2601b9",
+ "name": "Grid Treasure Hunt",
+ "prompt": "A treasure hunt on a 6x6 grid: move up, down, left or right for 30 steps. Coins add 10 points, traps cost 5. Coins and traps are visible. The game ends after 30 steps or when all coins are collected.",
+ "skill": "Navigate a 6x6 grid for up to 30 steps to collect as many coins as possible.\nThe valid moves are \"up\", \"down\", \"left\", and \"right\".\nCoins add 10 points and traps cost 5 points when stepped on.\nBoth coins and traps are visible on the grid.\nUse legal_moves to get the list of valid directions from your current position.\nUse simulate_move to look ahead and test potential paths without altering the live game.\nA good move maximizes coin collection while strictly avoiding visible traps.\nPlan your route efficiently to collect all available coins before the 30-step limit expires.\nThe game ends immediately when all coins are collected or when 30 steps have been completed.",
+ "attempts": [
+  {
+   "attempt": 1,
+   "model": "gemini-3.5-flash-lite",
+   "seconds": 3.7,
+   "lines": 145,
+   "checks": [
+    {
+     "name": "State has the public contract keys",
+     "ok": true,
+     "detail": "missing []"
+    },
+    {
+     "name": "State avoids reserved keys",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Grid is a rectangular 2D list",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "State is JSON-safe",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Opening offers legal string moves",
+     "ok": true,
+     "detail": "['up', 'down', 'right']"
+    },
+    {
+     "name": "simulate_move returns resulting_state and reward_delta",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "simulate_move leaves the live game and RNG untouched",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Illegal moves raise ValueError",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "apply_move reports ok, new_state, and a consistent reward_delta",
+     "ok": true,
+     "detail": "{'ok': True, 'reward_delta': -5}"
+    },
+    {
+     "name": "move_count advances",
+     "ok": true,
+     "detail": "0 -> 1"
+    },
+    {
+     "name": "Three full harness games end within step_budget",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 80, 'moves': 30, 'rejected': 0, 'terminal': True, 'status': 'Game over.'}, {'seed': 1, 'score': 60, 'moves': 30, 'rejected': 0, 'terminal': True, 'status': 'Game over.'}, {'seed': 2, 'score': 60, 'moves': 30, 'rejected': 0, 'terminal': True, 'status': 'Game over.'}]"
+    },
+    {
+     "name": "The verifier accepted every move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 80, 'moves': 30, 'rejected': 0, 'terminal': True, 'status': 'Game over.'}, {'seed': 1, 'score': 60, 'moves': 30, 'rejected': 0, 'terminal': True, 'status': 'Game over.'}, {'seed': 2, 'score': 60, 'moves': 30, 'rejected': 0, 'terminal': True, 'status': 'Game over.'}]"
+    },
+    {
+     "name": "A repeated seed reproduces the same game",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Games last more than one move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 80, 'moves': 30, 'rejected': 0, 'terminal': True, 'status': 'Game over.'}, {'seed': 1, 'score': 60, 'moves': 30, 'rejected': 0, 'terminal': True, 'status': 'Game over.'}, {'seed': 2, 'score': 60, 'moves': 30, 'rejected': 0, 'terminal': True, 'status': 'Game over.'}]"
+    },
+    {
+     "name": "playtest-summary",
+     "ok": true,
+     "detail": "[{\"seed\": 0, \"score\": 80, \"moves\": 30, \"rejected\": 0, \"terminal\": true, \"status\": \"Game over.\"}, {\"seed\": 1, \"score\": 60, \"moves\": 30, \"rejected\": 0, \"terminal\": true, \"status\": \"Game over.\"}, {\"seed\": 2, \"score\": 60, \"moves\": 30, \"rejected\": 0, \"terminal\": true, \"status\": \"Game over.\"}]"
+    }
+   ]
+  }
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "created": "2026-12-02T12:18:50Z",
+ "remix_of": null,
+ "playtest": [
+  {
+   "seed": 0,
+   "score": 80,
+   "moves": 30,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Game over."
+  },
+  {
+   "seed": 1,
+   "score": 60,
+   "moves": 30,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Game over."
+  },
+  {
+   "seed": 2,
+   "score": 60,
+   "moves": 30,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Game over."
+  }
+ ],
+ "lines": 145
+}

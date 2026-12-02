@@ -1,0 +1,121 @@
+{
+ "id": "knights-tour-5x5-09449e",
+ "name": "Knights Tour 5x5",
+ "prompt": "A knight's tour on a 5x5 board: the knight starts in a corner and each move must land on an unvisited square. Score is the number of visited squares. The game ends when no move is left.",
+ "skill": "Knights Tour is a single-agent pathfinding game on a 5x5 chess board.\nThe knight starts in a corner square.\nLegal moves are standard L-shaped knight jumps (2 squares in one orthogonal direction and 1 square perpendicular) that land on unvisited squares within the 5x5 grid.\nThe grid is represented as a 5x5 list of strings, where unvisited squares are \".\" and visited squares are marked with a number or \"X\".\nThe score is the total number of visited squares.\nThe game ends when the knight has no legal unvisited moves remaining.\nAn agent should use legal_moves to get all valid knight jumps and simulate_move to look ahead.\nA good move keeps the knight's options open by moving to a square with fewer onward moves (Warnsdorf's rule), maximizing the tour length.",
+ "attempts": [
+  {
+   "attempt": 1,
+   "model": "gemini-3.5-flash-lite",
+   "seconds": 3.5,
+   "lines": 105,
+   "checks": [
+    {
+     "name": "State has the public contract keys",
+     "ok": true,
+     "detail": "missing []"
+    },
+    {
+     "name": "State avoids reserved keys",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Grid is a rectangular 2D list",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "State is JSON-safe",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Opening offers legal string moves",
+     "ok": true,
+     "detail": "['2,3', '3,2']"
+    },
+    {
+     "name": "simulate_move returns resulting_state and reward_delta",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "simulate_move leaves the live game and RNG untouched",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Illegal moves raise ValueError",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "apply_move reports ok, new_state, and a consistent reward_delta",
+     "ok": true,
+     "detail": "{'ok': True, 'reward_delta': 1}"
+    },
+    {
+     "name": "move_count advances",
+     "ok": true,
+     "detail": "0 -> 1"
+    },
+    {
+     "name": "Three full harness games end within step_budget",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 25, 'moves': 24, 'rejected': 0, 'terminal': True, 'status': 'Game Over'}, {'seed': 1, 'score': 25, 'moves': 24, 'rejected': 0, 'terminal': True, 'status': 'Game Over'}, {'seed': 2, 'score': 25, 'moves': 24, 'rejected': 0, 'terminal': True, 'status': 'Game Over'}]"
+    },
+    {
+     "name": "The verifier accepted every move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 25, 'moves': 24, 'rejected': 0, 'terminal': True, 'status': 'Game Over'}, {'seed': 1, 'score': 25, 'moves': 24, 'rejected': 0, 'terminal': True, 'status': 'Game Over'}, {'seed': 2, 'score': 25, 'moves': 24, 'rejected': 0, 'terminal': True, 'status': 'Game Over'}]"
+    },
+    {
+     "name": "A repeated seed reproduces the same game",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Games last more than one move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 25, 'moves': 24, 'rejected': 0, 'terminal': True, 'status': 'Game Over'}, {'seed': 1, 'score': 25, 'moves': 24, 'rejected': 0, 'terminal': True, 'status': 'Game Over'}, {'seed': 2, 'score': 25, 'moves': 24, 'rejected': 0, 'terminal': True, 'status': 'Game Over'}]"
+    },
+    {
+     "name": "playtest-summary",
+     "ok": true,
+     "detail": "[{\"seed\": 0, \"score\": 25, \"moves\": 24, \"rejected\": 0, \"terminal\": true, \"status\": \"Game Over\"}, {\"seed\": 1, \"score\": 25, \"moves\": 24, \"rejected\": 0, \"terminal\": true, \"status\": \"Game Over\"}, {\"seed\": 2, \"score\": 25, \"moves\": 24, \"rejected\": 0, \"terminal\": true, \"status\": \"Game Over\"}]"
+    }
+   ]
+  }
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "created": "2026-12-02T12:18:57Z",
+ "remix_of": null,
+ "playtest": [
+  {
+   "seed": 0,
+   "score": 25,
+   "moves": 24,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Game Over"
+  },
+  {
+   "seed": 1,
+   "score": 25,
+   "moves": 24,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Game Over"
+  },
+  {
+   "seed": 2,
+   "score": 25,
+   "moves": 24,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Game Over"
+  }
+ ],
+ "lines": 105
+}

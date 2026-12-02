@@ -14,7 +14,8 @@
     <p class="lede">Drizzy is a game-agnostic agent harness. Describe a game and the builder agent writes it, the guardrails check it, and the harness playtests it. Every game, built-in or forged, runs on one loop with tools, memory, verification and recovery you can inspect event by event.</p>
     <div class="row" style="margin-top:28px">
       <a class="btn primary" href="/forge">Forge a game →</a>
-      <a class="btn" href="/play">Watch a live run</a>
+      <a class="btn" href="/arcade">Play one yourself</a>
+      <a class="btn" href="/play?player=model">Watch a model play</a>
       <a class="btn" href="/harness">How the harness works</a>
     </div>
   </div>
@@ -25,6 +26,16 @@
     <div class="card"><div class="stat" id="s-runs">–<small>saved runs to replay</small></div></div>
     <div class="card"><div class="stat">0<small>game-specific lines in harness/</small></div></div>
   </div>
+
+  <section class="block">
+    <h2>The problem</h2>
+    <p class="sub">A model can write a small game in four seconds. It cannot tell you whether the game works.</p>
+    <div class="grid g3">
+      <div class="card"><span class="n">WHO</span><h3>People who make or study small games</h3><p>Teachers building puzzles for a class, hobbyists with an idea and no engine, and researchers who need fresh environments an agent has never seen.</p></div>
+      <div class="card"><span class="n">WHY IT BREAKS</span><h3>Generated games fail quietly</h3><p>A draft can accept illegal moves, never end, leak hidden state, or import code it should not. Nobody finds out until a player is stuck, because nobody playtests a game that took four seconds to write.</p></div>
+      <div class="card"><span class="n">WHY AN AGENT</span><h3>The playtest is the product</h3><p>Writing is one model call. Trust needs a loop: write, check the code, play full games through a verifier, send the failures back, and publish only what passes. <span id="forge-stat"></span></p></div>
+    </div>
+  </section>
 
   <section class="block">
     <h2>Agent = Model + Harness</h2>
@@ -43,9 +54,9 @@
     <p class="sub">Each page shows one part of the system working on real data from this server.</p>
     <div class="grid g3">
       <a class="card link" href="/forge"><span class="n">FORGE</span><h3>Build a game from a prompt</h3><p>Watch the write, guardrail, playtest and retry loop, then play the result.</p></a>
-      <a class="card link" href="/play"><span class="n">PLAY</span><h3>Live board, logs and cross-chat</h3><p>Run any game. Inject an error and follow the linked recovery.</p></a>
+      <a class="card link" href="/play"><span class="n">WATCH</span><h3>Live board, logs and cross-chat</h3><p>Let the model or the lookahead policy play. Inject an error, follow the recovery, ask the Coach why.</p></a>
+      <a class="card link" href="/arcade"><span class="n">PLAY</span><h3>Play any game yourself</h3><p>Your moves pass through the same guardrails. Ask for hints. The Director narrates and personalises.</p></a>
       <a class="card link" href="/games"><span class="n">GAMES</span><h3>Game library and source</h3><p>Every adapter and skill, including the code the model wrote.</p></a>
-      <a class="card link" href="/runs"><span class="n">RUNS</span><h3>Saved runs and replay</h3><p>Open any past run and step through its events.</p></a>
       <a class="card link" href="/learning"><span class="n">LEARNING</span><h3>Benchmark and policy trials</h3><p>What the harness adds, and an honest read of the learning gate.</p></a>
       <a class="card link" href="/harness"><span class="n">HARNESS</span><h3>Tools, memory, loop, guardrails</h3><p>The anatomy, the ethics checks, and how to build on the API.</p></a>
     </div>
@@ -71,6 +82,8 @@ get('/api/v1/evidence').then(data => {
   document.getElementById('s-games').firstChild.textContent = data.counts.games;
   document.getElementById('s-forged').firstChild.textContent = data.counts.forged;
   document.getElementById('s-runs').firstChild.textContent = data.counts.runs;
+  const fs = data.forge;
+  if (fs && fs.drafts) document.getElementById('forge-stat').textContent = `On this server the model has written ${fs.drafts} drafts for ${fs.builds} builds: ${fs.drafts_rejected} were rejected before publishing and ${fs.published} games passed.`;
   const b = data.benchmark;
   if (!b) return;
   const top = Math.max(b.bare.average, b.harnessed.average);

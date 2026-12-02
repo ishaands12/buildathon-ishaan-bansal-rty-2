@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play · Drizzy</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+.ar-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.ar-top select{font:600 14px var(--body);background:var(--panel-2);color:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 12px;max-width:100%;min-width:0}
+.ar-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.ar-stats{display:flex;gap:26px;flex-wrap:wrap;margin:14px 0 4px}
+.ar-stats div{font:700 26px/1 var(--display);letter-spacing:-.03em}
+.ar-stats small{display:block;font:500 11px var(--mono);color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+#verdict{margin-top:10px;font-weight:600;min-height:1.6em}
+#verdict[data-over="true"]{color:var(--lime)}
+.ar-board{display:grid;gap:7px;margin:18px auto 6px;width:100%}
+.ar-tile{display:grid;place-items:center;aspect-ratio:1;border-radius:8px;background:#222b35;color:#fff;border:0;padding:0;font:700 26px var(--mono);min-width:0;overflow:hidden}
+button.ar-tile{cursor:pointer;outline:1px dashed rgba(154,222,204,.35);outline-offset:-3px}
+button.ar-tile:hover{background:#2c3946;outline-color:var(--lime)}
+.ar-tile.best{outline:2px solid var(--amber);outline-offset:-2px}
+.ar-tile[data-level="1"],.ar-tile[data-level="2"]{background:#344759}
+.ar-tile[data-level="3"],.ar-tile[data-level="4"]{background:#476b83}
+.ar-tile[data-level="5"],.ar-tile[data-level="6"]{background:#665996}
+.ar-tile[data-level="7"],.ar-tile[data-level="8"]{background:#794b96}
+.ar-tile[data-level="9"],.ar-tile[data-level="10"],.ar-tile[data-level="11"],.ar-tile[data-level="12"]{background:#b3dd73;color:#162410}
+.ar-tile[data-fill="1"]{background:#476b83}
+.ar-tile[data-unknown="1"]{color:var(--muted);background:#1a222b}
+.ar-tile[data-player="1"]::after,.ar-tile[data-player="2"]::after{content:"";width:68%;aspect-ratio:1;border-radius:50%;background:var(--lime)}
+.ar-tile[data-player="2"]::after{background:var(--amber)}
+.ar-letter{aspect-ratio:1.25;border:1px solid #34404c;background:#1a2028;font-size:22px}
+.ar-letter[data-mark="green"]{background:#356348;border-color:#50936b}
+.ar-letter[data-mark="yellow"]{background:#80612c;border-color:#bc9149}
+.ar-letter[data-mark="gray"]{background:#363d45}
+.ar-rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0 8px}
+.ar-room{border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--panel-2);color:var(--muted);font:600 14px var(--body);text-align:left;overflow-wrap:anywhere}
+.ar-room.here{background:#24382f;border-color:var(--lime);color:var(--lime)}
+button.ar-room{cursor:pointer;color:var(--paper);border-style:dashed}
+button.ar-room:hover{border-color:var(--lime)}
+.ar-room small{display:block;font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.ar-moves{display:flex;flex-wrap:wrap;gap:7px;max-height:232px;overflow:auto;margin-top:10px;padding:2px}
+.ar-moves button{font:600 13px var(--mono);padding:8px 12px}
+.ar-moves button.best{border-color:var(--amber);color:var(--amber)}
+.ar-keys{color:var(--muted);font-size:13px;margin-top:8px}
+.ar-keys kbd{font:600 11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--paper)}
+.ar-line{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ar-line input{flex:1 1 150px;min-width:0;background:#0a0d11;border:1px solid var(--line);border-radius:9px;color:var(--paper);font:14px var(--mono);padding:10px 12px}
+.ar-line input:focus{outline:2px solid var(--lime);outline-offset:1px}
+.ar-sub{margin-top:22px!important}
+#hints{display:grid;gap:6px;margin-top:10px}
+#hints div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;font:13px var(--mono);padding:8px 10px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+#hints div:first-child{border-color:rgba(255,180,84,.55);color:var(--amber)}
+#rejection{margin-top:10px;border-left:2px solid var(--red);background:rgba(255,135,135,.07);padding:10px 14px;border-radius:0 8px 8px 0;color:#f3c5c5;font-size:14px}
+#rejection b{font-family:var(--mono);font-size:12.5px;color:var(--red)}
+#feed{font:12px/1.5 var(--mono);max-height:300px;overflow:auto;margin-top:10px}
+#feed div{display:grid;grid-template-columns:38px 118px minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid #1d2630;overflow-wrap:anywhere;animation:rise .2s both}
+#feed .id{color:var(--muted)}
+#feed [data-kind="LOOKAHEAD"] b{color:var(--blue)}
+#feed [data-kind="ERROR"] b,#feed [data-kind="VERIFY_FAIL"] b{color:var(--red)}
+#feed [data-kind="MOVE_VERIFIED"] b,#feed [data-kind="RUN_END"] b{color:var(--green)}
+#feed [data-kind="SCORE"] b{color:var(--lime)}
+#feed [data-kind="RUN_START"] b{color:var(--amber)}
+.dz [hidden]{display:none!important}
+#director:empty{display:none}
+label.ar-check{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;margin-top:10px}
+@media(max-width:900px){.ar-layout{grid-template-columns:1fr}}
+@media(max-width:620px){.ar-tile{font-size:20px}.ar-letter{font-size:17px}#feed div{grid-template-columns:30px 96px minmax(0,1fr)}}
+</style>
+</head>
+<body class="dz">
+<main>
+  <div class="page-head">
+    <p class="eyebrow">Arcade · you play</p>
+    <h1>Your move. <em>Same guardrails.</em></h1>
+    <p class="lede">Play any game here, built-in or forged. Every move you make goes through the same harness tools the agent uses: it is previewed, gated, applied and verified. Ask the agent for a hint, or let it take a turn.</p>
+  </div>
+
+  <div class="ar-top">
+    <label class="eyebrow" for="game" style="margin:0!important">Game</label>
+    <select id="game" aria-label="Game"></select>
+    <button class="primary" id="new">New game</button>
+    <span class="tag" id="seed-tag" hidden></span>
+    <span id="message" role="alert" style="color:var(--red)"></span>
+  </div>
+
+  <div class="ar-layout">
+    <div class="card" id="board-card">
+      <div class="row" style="justify-content:space-between"><h2 id="title">Loading</h2><span class="tag lime" id="kind-tag" hidden></span></div>
+      <div class="ar-stats"><div><small>Score</small><span id="score">0</span></div><div><small>Moves</small><span id="count">0</span></div><div id="extra-stat" hidden><small id="extra-label"></small><span id="extra-value"></span></div></div>
+      <div id="board" aria-label="Game board"></div>
+      <p id="detail" class="muted" style="font-size:13.5px"></p>
+      <p id="verdict" role="status" aria-live="polite"></p>
+      <button class="primary" id="again" hidden>Play again</button>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Your moves</p>
+      <p class="muted" id="move-help" style="font-size:13.5px">Pick a legal move.</p>
+      <input id="filter" type="text" placeholder="Filter moves" aria-label="Filter moves" hidden style="margin-top:10px;padding:10px 12px;font:14px var(--mono)">
+      <div class="ar-moves" id="moves" aria-label="Legal moves"></div>
+      <p class="ar-keys" id="keys" hidden>Arrow keys work too: <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></p>
+      <label class="ar-check" id="reply-row" hidden><input type="checkbox" id="reply" checked> The agent answers for the other side</label>
+
+      <p class="eyebrow ar-sub">Ask the agent</p>
+      <div class="row"><button id="hint">Hint</button><button id="agent">Let the agent move</button></div>
+      <div id="hints" aria-live="polite"></div>
+
+      <p class="eyebrow ar-sub">Test the guardrails</p>
+      <p class="muted" style="font-size:13.5px">Type any move, legal or not. The harness decides.</p>
+      <form class="ar-line" id="probe"><input id="probe-move" maxlength="120" placeholder="e.g. diagonal" aria-label="Any move"><button>Send to harness</button></form>
+      <div id="rejection" hidden></div>
+    </div>
+  </div>
+
+  <section class="block" id="director"></section>
+
+  <section class="block" style="margin-top:14px">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><p class="eyebrow" style="margin:0!important">Harness events for this session</p><span class="tag" id="feed-count">0 events</span></div>
+      <div id="feed" tabindex="0" aria-label="Harness event feed"></div>
+    </div>
+  </section>
+</main>
+<footer class="dz-foot">POST /api/v1/sessions · POST /api/v1/sessions/{id}/move · GET /api/v1/sessions/{id}/hint · POST /api/v1/sessions/{id}/agent · roadtoycmu</footer>
+<script src="/app.js"></script>
+<script>
+const {el, get, post} = dz;
+const $ = id => document.getElementById(id);
+const ARROWS = {ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down'};
+const EMPTY = value => value === '' || value === 0 || value === null || value === '.' || value === ' ' || value === '_' || value === '-';
+let session = null;      // {id, game, seed}
+let view = null;         // latest {state, moves, over}
+let cellMode = null;     // how grid cells map to moves for this session
+let best = null;         // hinted move
+let busy = false;
+let events = 0;
+let names = {};
+let forged = {};
+const TITLES = {'2048': '2048', wordle: 'Wordle', 'line-four': 'Line Four', 'mine-survey': 'Mine Survey', quest: 'The Lantern Archive'};
+
+function notify(kind, move = null, reward = null) {
+  if (!session || !view) return;
+  window.dispatchEvent(new CustomEvent('arcade:update', {detail: {kind, game: session.game, state: view.state, move,
+    reward_delta: reward, over: view.over}}));
+}
+function fail(error) { $('message').textContent = error.message || String(error); busy = false; }
+
+function decideCellMode(state, moves) {
+  const grid = state.grid;
+  if (!grid || !grid.length || !moves.length) return null;
+  const rows = grid.length, cols = grid[0].length;
+  if (state.player !== undefined && moves.every(move => /^\d+$/.test(move))) return {kind: 'column', base: 1};
+  const pairs = moves.map(move => /^\s*\(?(\d+)\s*[, \-:]\s*(\d+)\)?\s*$/.exec(move));
+  if (pairs.every(Boolean)) {
+    const all = pairs.flatMap(match => [Number(match[1]), Number(match[2])]);
+    const rowMax = Math.max(...pairs.map(match => Number(match[1]))), colMax = Math.max(...pairs.map(match => Number(match[2])));
+    if (all.includes(0) && rowMax < rows && colMax < cols) return {kind: 'pair', base: 0};
+    if (!all.includes(0) && (rowMax === rows || colMax === cols)) return {kind: 'pair', base: 1};
+    return null;
+  }
+  if (moves.every(move => /^\d+$/.test(move)) && moves.length === rows * cols) {
+    const numbers = moves.map(Number).sort((a, b) => a - b);
+    if (numbers[0] <= 1 && numbers[numbers.length - 1] === numbers[0] + rows * cols - 1) return {kind: 'index', base: numbers[0]};
+  }
+  return null;
+}
+function cellMoves(state, moves) {
+  const map = new Map();
+  if (!cellMode || !state.grid) return map;
+  const rows = state.grid.length, cols = state.grid[0].length;
+  for (const move of moves) {
+    if (cellMode.kind === 'column') {
+      const column = Number(move) - cellMode.base;
+      for (let row = 0; row < rows; row++) map.set(row + ',' + column, move);
+      continue;
+    }
+    let row, column;
+    if (cellMode.kind === 'pair') {
+      const match = /^\s*\(?(\d+)\s*[, \-:]\s*(\d+)\)?\s*$/.exec(move);
+      if (!match) return new Map();
+      row = Number(match[1]) - cellMode.base; column = Number(match[2]) - cellMode.base;
+    } else {
+      if (!/^\d+$/.test(move)) return new Map();
+      const index = Number(move) - cellMode.base;
+      row = Math.floor(index / cols); column = index % cols;
+    }
+    if (row < 0 || column < 0 || row >= rows || column >= cols || !EMPTY(state.grid[row][column])) return new Map();
+    map.set(row + ',' + column, move);
+  }
+  return map;
+}
+function sized(board, columns, tile) {
+  board.className = 'ar-board';
+  board.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+  board.style.maxWidth = Math.min(440, columns * (tile || 86)) + 'px';
+}
+function renderBoard(state, moves, over) {
+  const board = $('board');
+  board.replaceChildren();
+  board.removeAttribute('style');
+  $('detail').textContent = '';
+  $('extra-stat').hidden = true;
+  if (state.board) {
+    sized(board, state.board[0].length, 92);
+    for (const value of state.board.flat()) {
+      const tile = el('div', {class: 'ar-tile'}, value ? String(value) : '');
+      tile.dataset.level = value ? Math.log2(value) : 0;
+      if (value >= 1024) tile.style.fontSize = '19px';
+      board.append(tile);
+    }
+  } else if (state.grid) {
+    const columns = state.grid[0].length;
+    const clickable = over ? new Map() : cellMoves(state, moves);
+    sized(board, columns, columns > 5 ? 62 : 86);
+    state.grid.forEach((line, row) => line.forEach((value, column) => {
+      const move = clickable.get(row + ',' + column);
+      const text = state.player !== undefined ? '' : (value === null ? '·' : EMPTY(value) ? '' : String(value));
+      const tile = el(move ? 'button' : 'div', {class: 'ar-tile' + (move && move === best ? ' best' : ''), type: move ? 'button' : null,
+        'aria-label': move ? 'Play ' + move : null, onclick: move ? () => play(move) : null}, text);
+      if (state.player !== undefined && value) tile.dataset.player = value;
+      else if (value === null) tile.dataset.unknown = 1;
+      else if (!EMPTY(value)) tile.dataset.fill = 1;
+      if (text.length > 2) tile.style.fontSize = '13px';
+      else if (columns > 5) tile.style.fontSize = '18px';
+      board.append(tile);
+    }));
+    if (state.player !== undefined && !over) {
+      $('extra-stat').hidden = false;
+      $('extra-label').textContent = 'To move';
+      $('extra-value').textContent = state.player === 1 ? 'Mint' : 'Amber';
+      $('extra-value').style.color = state.player === 1 ? 'var(--lime)' : 'var(--amber)';
+    }
+    if (clickable.size) $('detail').textContent = state.player !== undefined ? 'Click a column to drop a disc.' : 'Click a cell to play it.';
+  } else if (state.feedback) {
+    sized(board, 5, 70);
+    for (let row = 0; row < 6; row++) {
+      const guess = state.feedback[row];
+      for (let column = 0; column < 5; column++) {
+        const tile = el('div', {class: 'ar-tile ar-letter'}, guess ? guess.guess[column].toUpperCase() : '');
+        if (guess) { tile.dataset.mark = guess.marks[column]; tile.setAttribute('aria-label', guess.guess[column] + ' ' + guess.marks[column]); }
+        board.append(tile);
+      }
+    }
+    $('extra-stat').hidden = false;
+    $('extra-label').textContent = 'Candidates left';
+    $('extra-value').textContent = state.candidate_count;
+    $('extra-value').style.color = '';
+  } else if (state.rooms) {
+    board.className = 'ar-rooms';
+    for (const name of state.rooms) {
+      const open = !over && moves.includes(name);
+      const here = name === state.room;
+      const room = el(open ? 'button' : 'div', {class: 'ar-room' + (here ? ' here' : ''), type: open ? 'button' : null,
+        onclick: open ? () => play(name) : null}, name, el('small', {}, here ? 'you are here' : open ? 'open path' : 'not reachable now'));
+      board.append(room);
+    }
+    $('extra-stat').hidden = false;
+    $('extra-label').textContent = 'Energy';
+    $('extra-value').textContent = state.energy;
+    $('extra-value').style.color = '';
+    $('detail').textContent = 'Keys: ' + (state.keys?.length ? state.keys.join(', ') : 'none') +
+      (state.objectives?.length ? ' · The exit needs: ' + state.objectives.join(', ') : '');
+  } else {
+    board.append(el('pre', {style: 'white-space:pre-wrap;margin-top:16px'}, JSON.stringify(state, null, 1)));
+  }
+}
+function verdict(state, over) {
+  if (state.status) return String(state.status);
+  if (!over) return 'Your move.';
+  if (state.lost) return 'You hit a mine. Game over.';
+  if (state.solved) return `Solved in ${state.move_count} guess${state.move_count === 1 ? '' : 'es'}.`;
+  if (state.won) return 'You won.';
+  if (state.winner) return (state.winner === 1 ? 'Mint' : 'Amber') + ' connects four.';
+  if (state.feedback) return 'Out of guesses.';
+  if (state.rooms) return 'Out of energy.';
+  return 'No moves left. Game over.';
+}
+function renderMoves() {
+  const {moves, over} = view;
+  const box = $('moves');
+  const query = $('filter').value.trim().toLowerCase();
+  $('filter').hidden = moves.length <= 24;
+  const shown = moves.filter(move => !query || move.toLowerCase().includes(query));
+  box.replaceChildren(...shown.map(move => el('button', {type: 'button', class: move === best ? 'best' : '', onclick: () => play(move)}, move)));
+  const arrows = moves.length > 0 && moves.every(move => Object.values(ARROWS).includes(move));
+  $('keys').hidden = !arrows;
+  $('move-help').textContent = over ? 'No legal moves remain.' :
+    moves.length > 24 ? `${moves.length} legal moves${query ? ', ' + shown.length + ' shown' : ''}.` : `${moves.length} legal move${moves.length === 1 ? '' : 's'}.`;
+  for (const id of ['hint', 'agent']) $(id).disabled = over;
+}
+function logEvents(list) {
+  const feed = $('feed');
+  for (const event of list || []) {
+    let text = event.hint || '';
+    if (event.type === 'TOOL_CALL') text = event.tool + '(' + (event.move ?? '') + ')';
+    else if (event.type === 'LOOKAHEAD') text = event.move + ' · expected gain ' + (event.preview?.reward_delta ?? 0);
+    else if (event.type === 'SCORE') text = `${event.by} played ${event.move} · +${event.delta}` + (event.score === undefined || event.score === null ? '' : ' · score ' + event.score);
+    else if (event.type === 'ERROR' || event.type === 'VERIFY_FAIL') text = [event.error_type, event.move, event.hint].filter(Boolean).join(' · ');
+    const row = el('div', {data: {kind: event.type}}, el('span', {class: 'id'}, '#' + event.id), el('b', {}, event.type), el('span', {}, text));
+    feed.append(row);
+    events++;
+  }
+  while (feed.children.length > 160) feed.firstChild.remove();
+  feed.scrollTop = feed.scrollHeight;
+  $('feed-count').textContent = events + ' event' + (events === 1 ? '' : 's');
+}
+function show(payload) {
+  view = {state: payload.state, moves: payload.moves, over: payload.over};
+  const state = view.state;
+  if (!cellMode) cellMode = decideCellMode(state, view.moves);
+  $('title').textContent = state.title || names[session.game] || session.game;
+  $('kind-tag').hidden = false;
+  $('kind-tag').textContent = forged[session.game] ? 'forged by the builder agent' : 'built-in';
+  $('kind-tag').className = 'tag ' + (forged[session.game] ? 'lime' : '');
+  $('score').textContent = state.score ?? 0;
+  $('count').textContent = state.move_count ?? 0;
+  renderBoard(state, view.moves, view.over);
+  $('verdict').textContent = verdict(state, view.over);
+  $('verdict').dataset.over = view.over;
+  $('again').hidden = !view.over;
+  $('reply-row').hidden = state.player === undefined;
+  renderMoves();
+  logEvents(payload.events);
+}
+async function newGame() {
+  if (busy) return;
+  busy = true;
+  $('message').textContent = '';
+  $('rejection').hidden = true;
+  $('hints').replaceChildren();
+  $('feed').replaceChildren();
+  $('filter').value = '';
+  events = 0; best = null; cellMode = null;
+  try {
+    const game = $('game').value;
+    const payload = await post('/api/v1/sessions', {game});
+    session = {id: payload.id, game: payload.game, seed: payload.seed};
+    $('seed-tag').hidden = false;
+    $('seed-tag').textContent = 'seed ' + payload.seed;
+    history.replaceState(null, '', '/arcade?game=' + encodeURIComponent(game));
+    show(payload);
+    busy = false;
+    notify('new');
+  } catch (error) { fail(error); }
+}
+async function send(path, body) {
+  if (!session || busy) return null;
+  busy = true;
+  $('message').textContent = '';
+  try {
+    const payload = await post(`/api/v1/sessions/${session.id}/${path}`, body);
+    best = null;
+    $('hints').replaceChildren();
+    busy = false;
+    if (payload.ok) $('rejection').hidden = true;
+    else {
+      $('rejection').hidden = false;
+      $('rejection').replaceChildren(el('b', {}, payload.error.type), ' · The harness rejected that move and left the game unchanged. ' + payload.error.hint);
+    }
+    show(payload);
+    const move = payload.move ?? body?.move ?? null;
+    notify(payload.ok ? (path === 'agent' ? 'agent' : 'move') : 'rejected', move, payload.reward_delta ?? null);
+    if (payload.ok && payload.over) notify('over', move, payload.reward_delta ?? null);
+    return payload;
+  } catch (error) { fail(error); return null; }
+}
+async function play(move) {
+  const mover = view?.state.player;
+  const payload = await send('move', {move});
+  if (payload?.ok && !payload.over && mover !== undefined && $('reply').checked) await send('agent');
+}
+async function hint() {
+  if (!session || busy || view.over) return;
+  try {
+    const ranked = await get(`/api/v1/sessions/${session.id}/hint`);
+    best = ranked[0]?.move || null;
+    $('hints').replaceChildren(...ranked.map((item, index) => el('div', {}, el('span', {}, String(index + 1)), el('span', {}, item.move),
+      el('span', {}, `gain ${item.reward_delta} · rank ${item.rank}`))));
+    renderBoard(view.state, view.moves, view.over);
+    renderMoves();
+    notify('hint', best, ranked[0]?.reward_delta ?? null);
+  } catch (error) { fail(error); }
+}
+$('new').onclick = newGame;
+$('again').onclick = newGame;
+$('game').onchange = newGame;
+$('hint').onclick = hint;
+$('agent').onclick = () => send('agent');
+$('filter').oninput = renderMoves;
+$('probe').onsubmit = event => {
+  event.preventDefault();
+  const move = $('probe-move').value.trim();
+  if (move) send('move', {move}).then(() => { $('probe-move').value = ''; });
+};
+document.addEventListener('keydown', event => {
+  const move = ARROWS[event.key];
+  if (!move || !view || view.over || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+  if (!view.moves.every(item => Object.values(ARROWS).includes(item))) return;
+  event.preventDefault();
+  if (view.moves.includes(move)) play(move);
+  else send('move', {move});
+});
+async function boot() {
+  let games;
+  try { games = await get('/api/v1/games'); }
+  catch { games = (await get('/api/games')).games.map(id => ({id, name: id, forged: false})); }
+  for (const game of games) {
+    names[game.id] = game.forged ? game.name : (TITLES[game.id] || game.name);
+    forged[game.id] = Boolean(game.forged);
+    $('game').add(new Option(game.forged ? game.name + ' · forged' : names[game.id], game.id));
+  }
+  const wanted = new URLSearchParams(location.search).get('game');
+  if (games.some(game => game.id === wanted)) $('game').value = wanted;
+  await newGame();
+}
+boot().catch(fail);
+</script>
+<script src="/director.js"></script>
+</body>
+</html>

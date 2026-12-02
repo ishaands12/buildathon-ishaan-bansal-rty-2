@@ -86,7 +86,8 @@ button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
 .event a{color:inherit}.event .id{color:var(--muted)}.event .kind{color:var(--event,var(--gray))}
 .event[data-kind="LOOKAHEAD"]{--event:var(--blue)}
 .event[data-kind="ERROR"],.event[data-kind="VERIFY_FAIL"]{--event:var(--red)}
-.event[data-kind="STRATEGY"]{--event:var(--yellow)}
+.event[data-kind="STRATEGY"],.event[data-kind="LESSON_SAVED"]{--event:var(--yellow)}
+.event[data-kind="MODEL_MOVE"],.event[data-kind="MODEL_BUDGET"]{--event:#ffb454}
 .event[data-kind="RECOVERY"]{--event:var(--green)}
 .event[data-kind="SCORE"]{--event:var(--lime)}
 .event:target{outline:1px solid var(--event)}
@@ -102,7 +103,7 @@ button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
 <main>
   <header>
     <div><p class="kicker">Live run</p><h1>Harness telemetry</h1></div>
-    <div class="actions"><label class="label" for="game">Game</label><select id="game"></select><button id="start">Run game</button><button id="proof">Run error demo</button><button id="stop" disabled>Stop</button></div>
+    <div class="actions"><label class="label" for="game">Game</label><select id="game"></select><label class="label" for="player">Player</label><select id="player"><option value="lookahead">Ranked lookahead</option><option value="model">Model proposes moves</option></select><button id="start">Run game</button><button id="proof">Run error demo</button><button id="stop" disabled>Stop</button></div>
   </header>
   <div class="bar"><span>Skill</span><span class="connector">→</span><span>Tools</span><span class="connector">→</span><span>Guardrails</span><span class="connector">→</span><span>Verify</span><span class="connector">→</span><span>Memory</span></div>
   <section class="workspace">
@@ -124,7 +125,7 @@ button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
       <div id="feed" tabindex="0" aria-label="Scrollable event feed"></div>
     </article>
     <article class="panel chat-panel"><h2>Cross-chat</h2><p id="thread-status">Start or select a run.</p><ul id="thread" aria-live="polite"></ul>
-      <form id="chat"><label for="chat-text">Message</label><input id="chat-text" required maxlength="800"><label for="chat-event">Linked event ID (optional)</label><input id="chat-event" type="number" min="1"><button>Send</button></form>
+      <form id="chat"><label for="chat-text">Message</label><input id="chat-text" required maxlength="800"><label for="chat-event">Linked event ID (optional)</label><input id="chat-event" type="number" min="1"><label style="margin-bottom:8px"><input id="ask-coach" type="checkbox" checked style="width:auto;margin:0 6px 0 0">Ask the Coach (a model answers from this run's events)</label><button>Send</button></form>
     </article>
   </section>
   <p id="message" role="alert"></p>
@@ -149,7 +150,7 @@ let archivedRun = new URLSearchParams(location.search).get('run') || '';
 let counts = new Map();
 let freshView = false;
 let nextSeed = null;
-const components = ['All','Skill','Loop','Tools','Guardrails','Verifier','Memory','Coach'];
+const components = ['All','Skill','Loop','Model','Tools','Guardrails','Verifier','Memory','Coach'];
 const componentByKind = {
   SKILL_LOADED:'Skill', TOOL_CALL:'Tools', LOOKAHEAD:'Tools', ERROR:'Guardrails',
   VERIFY_FAIL:'Verifier', MOVE_VERIFIED:'Verifier', STRATEGY:'Memory', MEMORY_LOADED:'Memory',
@@ -422,7 +423,7 @@ async function run(inject_failure, blueprint) {
   controls.forEach(button => button.disabled = true);
   el('message').textContent = '';
   try {
-    const response = await fetch('/api/runs', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({game:blueprint ? 'quest' : el('game').value, inject_failure, blueprint, seed})});
+    const response = await fetch('/api/runs', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({game:blueprint ? 'quest' : el('game').value, inject_failure, blueprint, seed, player:blueprint ? 'lookahead' : el('player').value})});
     const data = await response.json();
     if (!response.ok) throw Error(typeof data.detail === 'string' ? data.detail : 'Invalid run configuration.');
     window.dispatchEvent(new CustomEvent('drizzy:run', {detail:data.id}));
@@ -435,6 +436,8 @@ async function run(inject_failure, blueprint) {
 }
 fetch('/api/games').then(response => response.json()).then(config => {
   config.games.forEach(game => el('game').add(new Option(game, game)));
+  if (!config.model) { el('player').options[1].disabled = true; el('player').options[1].textContent = 'Model (no key on this server)'; }
+  if (new URLSearchParams(location.search).get('player') === 'model' && config.model) el('player').value = 'model';
   const wanted = new URLSearchParams(location.search).get('game');
   el('game').value = config.games.includes(wanted) ? wanted : config.default;
   el('game').dispatchEvent(new Event('change'));

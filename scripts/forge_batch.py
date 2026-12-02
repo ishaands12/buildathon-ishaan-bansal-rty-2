@@ -23,7 +23,8 @@ PROMPTS = [
 ]
 
 if __name__ == "__main__":
-    for prompt in PROMPTS:
+    wanted = [int(arg) for arg in sys.argv[1:]] or range(len(PROMPTS))
+    for prompt in (PROMPTS[index] for index in wanted):
         started = time.time()
         try:
             meta = forge(prompt, data_dir=DATA)
