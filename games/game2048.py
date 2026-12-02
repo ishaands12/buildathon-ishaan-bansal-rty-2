@@ -97,11 +97,11 @@ class Game2048(GameInterface):
             return "Expected exactly one spawn and a score delta matching the merges."
         return None
 
-    def rank_preview(self, preview):
+    def preview_features(self, preview):
+        """Heuristic terms of a preview. rank_preview is their fixed starting mix."""
         board = preview["resulting_state"]["board"]
         peak = max(map(max, board))
         corners = (board[0][0], board[0][-1], board[-1][0], board[-1][-1])
-        blanks = sum(not value for row in board for value in row)
         log_levels = [[value.bit_length() - 1 if value else 0 for value in row] for row in board]
         axes = log_levels + [list(column) for column in zip(*log_levels)]
         disorder = sum(
@@ -109,7 +109,19 @@ class Game2048(GameInterface):
                 sum(max(0, b - a) for a, b in zip(line, line[1:])))
             for line in axes
         )
-        return 14 * blanks + 3 * peak.bit_length() * (peak in corners) - 5 * disorder + preview["reward_delta"] ** 0.5
+        neighbours = [(a, b) for line in axes for a, b in zip(line, line[1:]) if a and b]
+        return {
+            "blanks": sum(not value for row in board for value in row),
+            "corner": peak.bit_length() * (peak in corners),
+            "disorder": disorder,
+            "pairs": sum(a == b for a, b in neighbours),
+            "rough": sum(abs(a - b) for a, b in neighbours),
+            "gain": preview["reward_delta"] ** 0.5,
+        }
+
+    def rank_preview(self, preview):
+        terms = self.preview_features(preview)
+        return 14 * terms["blanks"] + 3 * terms["corner"] - 5 * terms["disorder"] + terms["gain"]
 
     def stalled(self, before, after):
         return before["score"] == after["score"]

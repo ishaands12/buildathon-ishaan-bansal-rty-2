@@ -1,3 +1,5 @@
+# Set HARNESS_API_KEY to any OpenAI-compatible key. For a provider other than
+# OpenAI, also set HARNESS_BASE_URL and HARNESS_MODEL in the Render dashboard.
 services:
   - type: web
     name: drizzy
@@ -6,5 +8,9 @@ services:
     autoDeploy: true
     healthCheckPath: /api/games
     envVars:
-      - key: GEMINI_API_KEY
+      - key: HARNESS_API_KEY
         sync: false
+      - key: HARNESS_BASE_URL
+        value: https://api.openai.com/v1
+      - key: HARNESS_MODEL
+        value: gpt-4o-mini

@@ -1,31 +1,43 @@
 {
-  "games": 1000,
-  "frozen_replays": 0,
+  "games": 300,
+  "frozen_replays": 295,
   "gate_seeds": [
     1,
     7,
     11
   ],
+  "confirm_seeds": 24,
+  "confirm_z": 2.0,
   "seed_generator": 20481202,
   "attempt_cap": 600,
-  "scores_online_mean": 5736.864,
-  "scores_frozen_mean": 5736.864,
-  "paired_mean_delta": 0,
-  "online_wins": 0,
-  "ties": 1000,
-  "online_losses": 0,
-  "online_terminal": 900,
-  "frozen_terminal": 900,
+  "scores_online_mean": 9359.093333333334,
+  "scores_frozen_mean": 5662.693333333334,
+  "paired_mean_delta": 3696.4,
+  "online_wins": 265,
+  "ties": 5,
+  "online_losses": 30,
+  "online_terminal": 82,
+  "frozen_terminal": 273,
   "online_illegal": 0,
   "frozen_illegal": 0,
   "version_start": 0,
-  "version_end": 0,
-  "weight_end": 0,
+  "version_end": 2,
+  "weight_end": "pairs=+6",
+  "promoted_after_games": [
+    5,
+    6
+  ],
+  "after_last_promotion": {
+    "games": 294,
+    "online_mean": 9390.707482993197,
+    "frozen_mean": 5610.530612244898,
+    "paired_mean_delta": 3780.1768707482993
+  },
   "trials": [
     {
       "after_game": 1,
       "against": 0,
-      "candidate": 1,
+      "candidate": "blanks=+3",
       "pairs": [
         {
           "seed": 1,
@@ -35,7 +47,212 @@
             "terminal": true
           },
           "candidate": {
-            "score": 10428,
+            "score": 6336,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 7084,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 7084,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 5280,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 3024,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:1",
+      "event_ids": [
+        6144
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": 702.67,
+        "wins": 1,
+        "losses": 1,
+        "z": 0.36,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": 702.67,
+      "gate_wins": 1,
+      "gate_losses": 1
+    },
+    {
+      "after_game": 2,
+      "against": 0,
+      "candidate": "disorder=+3",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 1972,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 3780,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 7084,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 7116,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 5280,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 10368,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:2",
+      "event_ids": [
+        7437
+      ],
+      "stage": "confirm",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": 2309.33,
+        "wins": 3,
+        "losses": 0,
+        "z": 1.56,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": 591.33,
+        "wins": 12,
+        "losses": 12,
+        "z": 1.05,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": 591.33,
+      "gate_wins": 12,
+      "gate_losses": 12
+    },
+    {
+      "after_game": 3,
+      "against": 0,
+      "candidate": "corner=+3",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 1972,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 1972,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 7084,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 7236,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 5280,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 4160,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:3",
+      "event_ids": [
+        7137
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -322.67,
+        "wins": 1,
+        "losses": 1,
+        "z": -0.8,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -322.67,
+      "gate_wins": 1,
+      "gate_losses": 1
+    },
+    {
+      "after_game": 4,
+      "against": 0,
+      "candidate": "gain=+3",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 1972,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 10408,
             "rejected": 0,
             "terminal": false
           }
@@ -69,15 +286,29 @@
       ],
       "promoted": false,
       "reason": "completed run",
-      "source_run": "pilot:1",
+      "source_run": "pilot:4",
       "event_ids": [
-        6144
-      ]
+        5792
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": 25.33,
+        "wins": 1,
+        "losses": 2,
+        "z": 0.01,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": 25.33,
+      "gate_wins": 1,
+      "gate_losses": 2
     },
     {
-      "after_game": 2,
+      "after_game": 5,
       "against": 0,
-      "candidate": 4,
+      "candidate": "pairs=+3",
       "pairs": [
         {
           "seed": 1,
@@ -87,7 +318,7 @@
             "terminal": true
           },
           "candidate": {
-            "score": 3588,
+            "score": 6444,
             "rejected": 0,
             "terminal": true
           }
@@ -100,7 +331,7 @@
             "terminal": true
           },
           "candidate": {
-            "score": 2852,
+            "score": 4084,
             "rejected": 0,
             "terminal": true
           }
@@ -113,7 +344,483 @@
             "terminal": true
           },
           "candidate": {
-            "score": 2416,
+            "score": 6516,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": true,
+      "reason": "completed run",
+      "source_run": "pilot:5",
+      "event_ids": [
+        7430
+      ],
+      "stage": "confirm",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": 902.67,
+        "wins": 2,
+        "losses": 1,
+        "z": 0.42,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": 2911.17,
+        "wins": 19,
+        "losses": 5,
+        "z": 4.53,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": 2911.17,
+      "gate_wins": 19,
+      "gate_losses": 5
+    },
+    {
+      "after_game": 6,
+      "against": "pairs=+3",
+      "candidate": "pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 6444,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 4084,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 6516,
+            "rejected": 0,
+            "terminal": true
+          },
+          "candidate": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": true,
+      "reason": "completed run",
+      "source_run": "pilot:6",
+      "event_ids": [
+        4841
+      ],
+      "stage": "confirm",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": 5041.33,
+        "wins": 3,
+        "losses": 0,
+        "z": 5.53,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": 1293.83,
+        "wins": 14,
+        "losses": 10,
+        "z": 2.14,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": 1293.83,
+      "gate_wins": 14,
+      "gate_losses": 10
+    },
+    {
+      "after_game": 7,
+      "against": "pairs=+6",
+      "candidate": "pairs=+9",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10916,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10556,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10472,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:7",
+      "event_ids": [
+        7519
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -74.67,
+        "wins": 2,
+        "losses": 1,
+        "z": -0.52,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -74.67,
+      "gate_wins": 2,
+      "gate_losses": 1
+    },
+    {
+      "after_game": 8,
+      "against": "pairs=+6",
+      "candidate": "disorder=+3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10472,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10868,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10376,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:8",
+      "event_ids": [
+        7357
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -150.67,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.08,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -150.67,
+      "gate_wins": 1,
+      "gate_losses": 2
+    },
+    {
+      "after_game": 9,
+      "against": "pairs=+6",
+      "candidate": "gain=+3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7572,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7276,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10404,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:9",
+      "event_ids": [
+        7473
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -2305.33,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.95,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -2305.33,
+      "gate_wins": 1,
+      "gate_losses": 2
+    },
+    {
+      "after_game": 10,
+      "against": "pairs=+6",
+      "candidate": "blanks=+3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7844,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10536,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10860,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:10",
+      "event_ids": [
+        6717
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -976,
+        "wins": 1,
+        "losses": 2,
+        "z": -0.91,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -976,
+      "gate_wins": 1,
+      "gate_losses": 2
+    },
+    {
+      "after_game": 11,
+      "against": "pairs=+6",
+      "candidate": "corner=+3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10420,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10936,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10412,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:11",
+      "event_ids": [
+        6748
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -133.33,
+        "wins": 2,
+        "losses": 1,
+        "z": -0.77,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -133.33,
+      "gate_wins": 2,
+      "gate_losses": 1
+    },
+    {
+      "after_game": 12,
+      "against": "pairs=+6",
+      "candidate": "pairs=+6 rough=+3",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6044,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 3976,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7008,
             "rejected": 0,
             "terminal": true
           }
@@ -121,38 +828,52 @@
       ],
       "promoted": false,
       "reason": "stalled progress",
-      "source_run": "pilot:2",
+      "source_run": "pilot:12",
       "event_ids": [
-        7437
-      ]
+        7457
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -5046.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -4.85,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -5046.67,
+      "gate_wins": 0,
+      "gate_losses": 3
     },
     {
-      "after_game": 3,
-      "against": 0,
-      "candidate": -1,
+      "after_game": 13,
+      "against": "pairs=+6",
+      "candidate": "blanks=-3 pairs=+6",
       "pairs": [
         {
           "seed": 1,
           "baseline": {
-            "score": 1972,
+            "score": 10900,
             "rejected": 0,
-            "terminal": true
+            "terminal": false
           },
           "candidate": {
-            "score": 1936,
+            "score": 10484,
             "rejected": 0,
-            "terminal": true
+            "terminal": false
           }
         },
         {
           "seed": 7,
           "baseline": {
-            "score": 7084,
+            "score": 10912,
             "rejected": 0,
-            "terminal": true
+            "terminal": false
           },
           "candidate": {
-            "score": 1680,
+            "score": 8620,
             "rejected": 0,
             "terminal": true
           }
@@ -160,51 +881,65 @@
         {
           "seed": 11,
           "baseline": {
-            "score": 5280,
+            "score": 10356,
             "rejected": 0,
-            "terminal": true
+            "terminal": false
           },
           "candidate": {
-            "score": 2040,
+            "score": 10416,
             "rejected": 0,
-            "terminal": true
+            "terminal": false
           }
         }
       ],
       "promoted": false,
       "reason": "completed run",
-      "source_run": "pilot:3",
+      "source_run": "pilot:13",
       "event_ids": [
-        7137
-      ]
+        7380
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -882.67,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.23,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -882.67,
+      "gate_wins": 1,
+      "gate_losses": 2
     },
     {
-      "after_game": 4,
-      "against": 0,
-      "candidate": 12,
+      "after_game": 14,
+      "against": "pairs=+6",
+      "candidate": "corner=-3 pairs=+6",
       "pairs": [
         {
           "seed": 1,
           "baseline": {
-            "score": 1972,
+            "score": 10900,
             "rejected": 0,
-            "terminal": true
+            "terminal": false
           },
           "candidate": {
-            "score": 4636,
+            "score": 10936,
             "rejected": 0,
-            "terminal": true
+            "terminal": false
           }
         },
         {
           "seed": 7,
           "baseline": {
-            "score": 7084,
+            "score": 10912,
             "rejected": 0,
-            "terminal": true
+            "terminal": false
           },
           "candidate": {
-            "score": 2852,
+            "score": 6276,
             "rejected": 0,
             "terminal": true
           }
@@ -212,12 +947,12 @@
         {
           "seed": 11,
           "baseline": {
-            "score": 5280,
+            "score": 10356,
             "rejected": 0,
-            "terminal": true
+            "terminal": false
           },
           "candidate": {
-            "score": 3344,
+            "score": 6628,
             "rejected": 0,
             "terminal": true
           }
@@ -225,10 +960,2802 @@
       ],
       "promoted": false,
       "reason": "completed run",
-      "source_run": "pilot:4",
+      "source_run": "pilot:14",
       "event_ids": [
-        5792
-      ]
+        7185
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -2776,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.94,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -2776,
+      "gate_wins": 1,
+      "gate_losses": 2
+    },
+    {
+      "after_game": 15,
+      "against": "pairs=+6",
+      "candidate": "disorder=-3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6556,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6160,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6868,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:15",
+      "event_ids": [
+        6733
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -4194.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -11.26,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -4194.67,
+      "gate_wins": 0,
+      "gate_losses": 3
+    },
+    {
+      "after_game": 16,
+      "against": "pairs=+6",
+      "candidate": "gain=-3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 8868,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7480,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10388,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:16",
+      "event_ids": [
+        7188
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -1810.67,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.8,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -1810.67,
+      "gate_wins": 1,
+      "gate_losses": 2
+    },
+    {
+      "after_game": 17,
+      "against": "pairs=+6",
+      "candidate": "pairs=+3",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6444,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 4084,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6516,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:17",
+      "event_ids": [
+        7421
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -5041.33,
+        "wins": 0,
+        "losses": 3,
+        "z": -5.53,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -5041.33,
+      "gate_wins": 0,
+      "gate_losses": 3
+    },
+    {
+      "after_game": 18,
+      "against": "pairs=+6",
+      "candidate": "pairs=+6 rough=-3",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10460,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7156,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10384,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:18",
+      "event_ids": [
+        7475
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -1389.33,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.17,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -1389.33,
+      "gate_wins": 1,
+      "gate_losses": 2
+    },
+    {
+      "after_game": 19,
+      "against": "pairs=+6",
+      "candidate": "disorder=+8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 1312,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 1904,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 1824,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:19",
+      "event_ids": [
+        7441
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -9042.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -29.62,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -9042.67,
+      "gate_wins": 0,
+      "gate_losses": 3
+    },
+    {
+      "after_game": 20,
+      "against": "pairs=+6",
+      "candidate": "gain=+8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 8216,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 8948,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10396,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:20",
+      "event_ids": [
+        7409
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -1536,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.88,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -1536,
+      "gate_wins": 1,
+      "gate_losses": 2
+    },
+    {
+      "after_game": 21,
+      "against": "pairs=+6",
+      "candidate": "pairs=+14",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6044,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10888,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10840,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:21",
+      "event_ids": [
+        7465
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -1465.33,
+        "wins": 1,
+        "losses": 2,
+        "z": -0.86,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -1465.33,
+      "gate_wins": 1,
+      "gate_losses": 2
+    },
+    {
+      "after_game": 22,
+      "against": "pairs=+6",
+      "candidate": "pairs=+6 rough=+8",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 596,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 1384,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 448,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:22",
+      "event_ids": [
+        7417
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -9913.33,
+        "wins": 0,
+        "losses": 3,
+        "z": -44.25,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -9913.33,
+      "gate_wins": 0,
+      "gate_losses": 3
+    },
+    {
+      "after_game": 23,
+      "against": "pairs=+6",
+      "candidate": "blanks=+8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10484,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10664,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10616,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:23",
+      "event_ids": [
+        7471
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -134.67,
+        "wins": 1,
+        "losses": 2,
+        "z": -0.66,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -134.67,
+      "gate_wins": 1,
+      "gate_losses": 2
+    },
+    {
+      "after_game": 24,
+      "against": "pairs=+6",
+      "candidate": "corner=+8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10924,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10936,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10412,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:24",
+      "event_ids": [
+        7423
+      ],
+      "stage": "confirm",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": 34.67,
+        "wins": 3,
+        "losses": 0,
+        "z": 3.25,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -624.17,
+        "wins": 7,
+        "losses": 7,
+        "z": -1.51,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -624.17,
+      "gate_wins": 7,
+      "gate_losses": 7
+    },
+    {
+      "after_game": 25,
+      "against": "pairs=+6",
+      "candidate": "disorder=-8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7540,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 1900,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 8488,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:25",
+      "event_ids": [
+        7431
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -4746.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -2.18,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -4746.67,
+      "gate_wins": 0,
+      "gate_losses": 3
+    },
+    {
+      "after_game": 26,
+      "against": "pairs=+6",
+      "candidate": "gain=-8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 3508,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 4380,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10380,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:26",
+      "event_ids": [
+        7459
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -4633.33,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.98,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -4633.33,
+      "gate_wins": 1,
+      "gate_losses": 2
+    },
+    {
+      "after_game": 27,
+      "against": "pairs=+6",
+      "candidate": "blanks=-8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10420,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10552,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 8872,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:27",
+      "event_ids": [
+        6339
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -774.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -2.17,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -774.67,
+      "gate_wins": 0,
+      "gate_losses": 3
+    },
+    {
+      "after_game": 28,
+      "against": "pairs=+6",
+      "candidate": "pairs=-2",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 5156,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 5384,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 1844,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:28",
+      "event_ids": [
+        7483
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -6594.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -6.86,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -6594.67,
+      "gate_wins": 0,
+      "gate_losses": 3
+    },
+    {
+      "after_game": 29,
+      "against": "pairs=+6",
+      "candidate": "corner=-8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 8968,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10936,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6656,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:29",
+      "event_ids": [
+        6789
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -1869.33,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.74,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -1869.33,
+      "gate_wins": 1,
+      "gate_losses": 2
+    },
+    {
+      "after_game": 30,
+      "against": "pairs=+6",
+      "candidate": "pairs=+6 rough=-8",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6312,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6912,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 4128,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:30",
+      "event_ids": [
+        7481
+      ],
+      "stage": "screen",
+      "recheck": false,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -4938.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -7.41,
+        "rejected_delta": 0
+      },
+      "confirm": null,
+      "gate_mean_delta": -4938.67,
+      "gate_wins": 0,
+      "gate_losses": 3
+    },
+    {
+      "after_game": 31,
+      "against": "pairs=+6",
+      "candidate": "disorder=+3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10472,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10868,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10376,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:31",
+      "event_ids": [
+        7415
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -150.67,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.08,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -838.67,
+        "wins": 12,
+        "losses": 12,
+        "z": -1.28,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -838.67,
+      "gate_wins": 12,
+      "gate_losses": 12
+    },
+    {
+      "after_game": 32,
+      "against": "pairs=+6",
+      "candidate": "gain=+3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7572,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7276,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10404,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:32",
+      "event_ids": [
+        7419
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -2305.33,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.95,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": 416.17,
+        "wins": 16,
+        "losses": 7,
+        "z": 1.06,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": 416.17,
+      "gate_wins": 16,
+      "gate_losses": 7
+    },
+    {
+      "after_game": 33,
+      "against": "pairs=+6",
+      "candidate": "pairs=+9",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10916,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10556,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10472,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:33",
+      "event_ids": [
+        7459
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -74.67,
+        "wins": 2,
+        "losses": 1,
+        "z": -0.52,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -167.17,
+        "wins": 14,
+        "losses": 10,
+        "z": -0.34,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -167.17,
+      "gate_wins": 14,
+      "gate_losses": 10
+    },
+    {
+      "after_game": 34,
+      "against": "pairs=+6",
+      "candidate": "pairs=+6 rough=+3",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6044,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 3976,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7008,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:34",
+      "event_ids": [
+        7531
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -5046.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -4.85,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -3943.33,
+        "wins": 3,
+        "losses": 21,
+        "z": -8.01,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -3943.33,
+      "gate_wins": 3,
+      "gate_losses": 21
+    },
+    {
+      "after_game": 35,
+      "against": "pairs=+6",
+      "candidate": "blanks=+3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7844,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10536,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10860,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:35",
+      "event_ids": [
+        7505
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -976,
+        "wins": 1,
+        "losses": 2,
+        "z": -0.91,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": 428.17,
+        "wins": 15,
+        "losses": 9,
+        "z": 1.15,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": 428.17,
+      "gate_wins": 15,
+      "gate_losses": 9
+    },
+    {
+      "after_game": 36,
+      "against": "pairs=+6",
+      "candidate": "corner=+3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10420,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10936,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10412,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:36",
+      "event_ids": [
+        7457
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -133.33,
+        "wins": 2,
+        "losses": 1,
+        "z": -0.77,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -430.83,
+        "wins": 8,
+        "losses": 5,
+        "z": -1.14,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -430.83,
+      "gate_wins": 8,
+      "gate_losses": 5
+    },
+    {
+      "after_game": 37,
+      "against": "pairs=+6",
+      "candidate": "disorder=-3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6556,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6160,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6868,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:37",
+      "event_ids": [
+        7493
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -4194.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -11.26,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -1645.83,
+        "wins": 6,
+        "losses": 18,
+        "z": -2.6,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -1645.83,
+      "gate_wins": 6,
+      "gate_losses": 18
+    },
+    {
+      "after_game": 38,
+      "against": "pairs=+6",
+      "candidate": "gain=-3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 8868,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7480,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10388,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:38",
+      "event_ids": [
+        7475
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -1810.67,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.8,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -551.33,
+        "wins": 10,
+        "losses": 14,
+        "z": -1.01,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -551.33,
+      "gate_wins": 10,
+      "gate_losses": 14
+    },
+    {
+      "after_game": 39,
+      "against": "pairs=+6",
+      "candidate": "pairs=+3",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6444,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 4084,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6516,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:39",
+      "event_ids": [
+        7477
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -5041.33,
+        "wins": 0,
+        "losses": 3,
+        "z": -5.53,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -1293.83,
+        "wins": 10,
+        "losses": 14,
+        "z": -2.14,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -1293.83,
+      "gate_wins": 10,
+      "gate_losses": 14
+    },
+    {
+      "after_game": 40,
+      "against": "pairs=+6",
+      "candidate": "pairs=+6 rough=-3",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10460,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7156,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10384,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:40",
+      "event_ids": [
+        7453
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -1389.33,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.17,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": 438.5,
+        "wins": 17,
+        "losses": 7,
+        "z": 0.8,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": 438.5,
+      "gate_wins": 17,
+      "gate_losses": 7
+    },
+    {
+      "after_game": 41,
+      "against": "pairs=+6",
+      "candidate": "blanks=-3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10484,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 8620,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10416,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:41",
+      "event_ids": [
+        5976
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -882.67,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.23,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": 413.83,
+        "wins": 17,
+        "losses": 7,
+        "z": 1.27,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": 413.83,
+      "gate_wins": 17,
+      "gate_losses": 7
+    },
+    {
+      "after_game": 42,
+      "against": "pairs=+6",
+      "candidate": "corner=-3 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10936,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6276,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6628,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:42",
+      "event_ids": [
+        7481
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -2776,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.94,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -170.17,
+        "wins": 10,
+        "losses": 13,
+        "z": -0.4,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -170.17,
+      "gate_wins": 10,
+      "gate_losses": 13
+    },
+    {
+      "after_game": 43,
+      "against": "pairs=+6",
+      "candidate": "disorder=+8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 1312,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 1904,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 1824,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:43",
+      "event_ids": [
+        7463
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -9042.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -29.62,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -7439.33,
+        "wins": 0,
+        "losses": 24,
+        "z": -22.24,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -7439.33,
+      "gate_wins": 0,
+      "gate_losses": 24
+    },
+    {
+      "after_game": 44,
+      "against": "pairs=+6",
+      "candidate": "gain=+8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 8216,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 8948,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10396,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:44",
+      "event_ids": [
+        7493
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -1536,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.88,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -54,
+        "wins": 13,
+        "losses": 11,
+        "z": -0.11,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -54,
+      "gate_wins": 13,
+      "gate_losses": 11
+    },
+    {
+      "after_game": 45,
+      "against": "pairs=+6",
+      "candidate": "pairs=+14",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6044,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10888,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10840,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:45",
+      "event_ids": [
+        7435
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -1465.33,
+        "wins": 1,
+        "losses": 2,
+        "z": -0.86,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": 389,
+        "wins": 18,
+        "losses": 6,
+        "z": 0.75,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": 389,
+      "gate_wins": 18,
+      "gate_losses": 6
+    },
+    {
+      "after_game": 46,
+      "against": "pairs=+6",
+      "candidate": "pairs=+6 rough=+8",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 596,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 1384,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 448,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:46",
+      "event_ids": [
+        7541
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -9913.33,
+        "wins": 0,
+        "losses": 3,
+        "z": -44.25,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -8033.33,
+        "wins": 0,
+        "losses": 24,
+        "z": -27.0,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -8033.33,
+      "gate_wins": 0,
+      "gate_losses": 24
+    },
+    {
+      "after_game": 47,
+      "against": "pairs=+6",
+      "candidate": "blanks=+8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10484,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10664,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10616,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:47",
+      "event_ids": [
+        7475
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -134.67,
+        "wins": 1,
+        "losses": 2,
+        "z": -0.66,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -96.17,
+        "wins": 13,
+        "losses": 11,
+        "z": -0.22,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -96.17,
+      "gate_wins": 13,
+      "gate_losses": 11
+    },
+    {
+      "after_game": 48,
+      "against": "pairs=+6",
+      "candidate": "disorder=-8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 7540,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 1900,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 8488,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:48",
+      "event_ids": [
+        7363
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -4746.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -2.18,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -2748.33,
+        "wins": 6,
+        "losses": 18,
+        "z": -4.04,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -2748.33,
+      "gate_wins": 6,
+      "gate_losses": 18
+    },
+    {
+      "after_game": 49,
+      "against": "pairs=+6",
+      "candidate": "gain=-8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 3508,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 4380,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10380,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:49",
+      "event_ids": [
+        7471
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -4633.33,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.98,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -5336.5,
+        "wins": 1,
+        "losses": 23,
+        "z": -9.3,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -5336.5,
+      "gate_wins": 1,
+      "gate_losses": 23
+    },
+    {
+      "after_game": 50,
+      "against": "pairs=+6",
+      "candidate": "blanks=-8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10420,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10552,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 8872,
+            "rejected": 0,
+            "terminal": false
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:50",
+      "event_ids": [
+        6730
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -774.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -2.17,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -156.83,
+        "wins": 13,
+        "losses": 11,
+        "z": -0.3,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -156.83,
+      "gate_wins": 13,
+      "gate_losses": 11
+    },
+    {
+      "after_game": 51,
+      "against": "pairs=+6",
+      "candidate": "pairs=-2",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 5156,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 5384,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 1844,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:51",
+      "event_ids": [
+        7435
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -6594.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -6.86,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -4562.67,
+        "wins": 2,
+        "losses": 22,
+        "z": -9.11,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -4562.67,
+      "gate_wins": 2,
+      "gate_losses": 22
+    },
+    {
+      "after_game": 52,
+      "against": "pairs=+6",
+      "candidate": "pairs=+6 rough=-8",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6312,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6912,
+            "rejected": 0,
+            "terminal": true
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 4128,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "stalled progress",
+      "source_run": "pilot:52",
+      "event_ids": [
+        7473
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -4938.67,
+        "wins": 0,
+        "losses": 3,
+        "z": -7.41,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -1419.17,
+        "wins": 7,
+        "losses": 17,
+        "z": -2.3,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -1419.17,
+      "gate_wins": 7,
+      "gate_losses": 17
+    },
+    {
+      "after_game": 53,
+      "against": "pairs=+6",
+      "candidate": "corner=-8 pairs=+6",
+      "pairs": [
+        {
+          "seed": 1,
+          "baseline": {
+            "score": 10900,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 8968,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 7,
+          "baseline": {
+            "score": 10912,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 10936,
+            "rejected": 0,
+            "terminal": false
+          }
+        },
+        {
+          "seed": 11,
+          "baseline": {
+            "score": 10356,
+            "rejected": 0,
+            "terminal": false
+          },
+          "candidate": {
+            "score": 6656,
+            "rejected": 0,
+            "terminal": true
+          }
+        }
+      ],
+      "promoted": false,
+      "reason": "completed run",
+      "source_run": "pilot:53",
+      "event_ids": [
+        6519
+      ],
+      "stage": "confirm",
+      "recheck": true,
+      "screen": {
+        "seeds": 3,
+        "mean_delta": -1869.33,
+        "wins": 1,
+        "losses": 2,
+        "z": -1.74,
+        "rejected_delta": 0
+      },
+      "confirm": {
+        "seeds": 24,
+        "mean_delta": -1180.67,
+        "wins": 10,
+        "losses": 14,
+        "z": -2.5,
+        "rejected_delta": 0
+      },
+      "gate_mean_delta": -1180.67,
+      "gate_wins": 10,
+      "gate_losses": 14
     }
-  ]
+  ],
+  "heldout": {
+    "seeds": 200,
+    "baseline_mean": 5433.4,
+    "tuned_mean": 9258.2,
+    "paired_mean_delta": 3824.8,
+    "ci95": [
+      3407.0,
+      4223.7
+    ],
+    "wins": 177,
+    "losses": 23,
+    "ties": 0,
+    "baseline_at_cap": 12,
+    "tuned_at_cap": 148,
+    "baseline_rejected": 0,
+    "tuned_rejected": 0,
+    "attempt_cap": 600
+  },
+  "heldout_uncapped": {
+    "seeds": 100,
+    "baseline_mean": 5597.4,
+    "tuned_mean": 13628.2,
+    "paired_mean_delta": 8030.8,
+    "ci95": [
+      6813.0,
+      9291.9
+    ],
+    "wins": 91,
+    "losses": 9,
+    "ties": 0,
+    "baseline_at_cap": 0,
+    "tuned_at_cap": 0,
+    "baseline_rejected": 0,
+    "tuned_rejected": 0,
+    "attempt_cap": 5000
+  }
 }

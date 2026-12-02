@@ -1,0 +1,473 @@
+{
+ "created": "2026-12-02T12:31:39Z",
+ "game": "2048",
+ "model": "qwen2.5-coder:7b",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "turn_cap": 20,
+ "method": "Four arms play the same 10 seeded 2048 starting boards with a cap of 20 proposals per game, paired by seed. The two model arms use the same model at temperature 0, the same rules text, the same record of their own recent moves, and one model call per proposal. Model alone sees only the board and applies its reply directly; a reply that is not a legal move changes nothing and uses up the turn. Model + harness adds the legal-move list and simulate_move previews and runs through the harness loop, so illegal proposals are rejected and three rejections trigger a recovery move. Harness, no model uses the harness's ranked lookahead, and Random legal moves picks a seeded random legal move each turn.",
+ "arms": {
+  "bare_model": {
+   "label": "Model alone",
+   "runs": [
+    {
+     "seed": 0,
+     "score": 72,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 1,
+     "score": 72,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 2,
+     "score": 72,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 3,
+     "score": 56,
+     "illegal": 0,
+     "max_tile": 8,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 4,
+     "score": 60,
+     "illegal": 5,
+     "max_tile": 16,
+     "moves": 15,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 5,
+     "score": 80,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 6,
+     "score": 76,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 7,
+     "score": 128,
+     "illegal": 0,
+     "max_tile": 32,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 8,
+     "score": 80,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 9,
+     "score": 84,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    }
+   ],
+   "mean_score": 78,
+   "illegal_total": 5
+  },
+  "harness_model": {
+   "label": "Model + harness",
+   "runs": [
+    {
+     "seed": 0,
+     "score": 84,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 1,
+     "score": 80,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 2,
+     "score": 84,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 3,
+     "score": 84,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 4,
+     "score": 136,
+     "illegal": 0,
+     "max_tile": 32,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 5,
+     "score": 104,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 6,
+     "score": 108,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 7,
+     "score": 112,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 8,
+     "score": 128,
+     "illegal": 0,
+     "max_tile": 32,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 9,
+     "score": 136,
+     "illegal": 0,
+     "max_tile": 32,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    }
+   ],
+   "mean_score": 105.6,
+   "illegal_total": 0
+  },
+  "harness_lookahead": {
+   "label": "Harness, no model",
+   "runs": [
+    {
+     "seed": 0,
+     "score": 84,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 1,
+     "score": 80,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 2,
+     "score": 88,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 3,
+     "score": 84,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 4,
+     "score": 136,
+     "illegal": 0,
+     "max_tile": 32,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 5,
+     "score": 84,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 6,
+     "score": 104,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 7,
+     "score": 132,
+     "illegal": 0,
+     "max_tile": 32,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 8,
+     "score": 88,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    },
+    {
+     "seed": 9,
+     "score": 88,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0,
+     "rejected": 0,
+     "recoveries": 0
+    }
+   ],
+   "mean_score": 96.8,
+   "illegal_total": 0
+  },
+  "random_legal": {
+   "label": "Random legal moves",
+   "runs": [
+    {
+     "seed": 0,
+     "score": 72,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 1,
+     "score": 80,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 2,
+     "score": 76,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 3,
+     "score": 128,
+     "illegal": 0,
+     "max_tile": 32,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 4,
+     "score": 104,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 5,
+     "score": 84,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 6,
+     "score": 76,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 7,
+     "score": 104,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 8,
+     "score": 88,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    },
+    {
+     "seed": 9,
+     "score": 80,
+     "illegal": 0,
+     "max_tile": 16,
+     "moves": 20,
+     "unavailable": 0,
+     "fallbacks": 0
+    }
+   ],
+   "mean_score": 89.2,
+   "illegal_total": 0
+  }
+ },
+ "paired": {
+  "harness_model_vs_bare_model": {
+   "mean_delta": 27.6,
+   "wins": 9,
+   "losses": 1,
+   "ties": 0
+  },
+  "harness_model_vs_harness_lookahead": {
+   "mean_delta": 8.8,
+   "wins": 4,
+   "losses": 2,
+   "ties": 4
+  }
+ },
+ "notes": [
+  "Provider endpoint: http://localhost:11434/v1.",
+  "400 model calls including 0 retries; wall time 592s with 2 workers.",
+  "Provider failures after retries: 0 bare turns skipped as unavailable, 0 harness turns fell back to ranked lookahead.",
+  "The cap counts proposals, so a rejected or illegal proposal uses up one of the 20 turns in every arm. Games are cut off at the cap and do not run to game over.",
+  "Previews show the board before the new tile spawns and do not include the harness's own ranking.",
+  "One run per seed and arm. With 10 seeds the differences carry wide uncertainty.",
+  "Run on a local open model (qwen2.5-coder:7b through Ollama) with a 20-proposal cap. The planned run was gemini-3.5-flash-lite with a 40-proposal cap, but that API key is on the free tier at 15 requests per minute, which could not serve the 800 calls in the time available, and every other Gemini and Gemma model returned 503.",
+  "A cold local run takes about 12 minutes on an M-series laptop. Reproduce with: python3 -m evals.fair --seeds 10 --turns 20 --workers 2 --model qwen2.5-coder:7b --base-url http://localhost:11434/v1"
+ ]
+}

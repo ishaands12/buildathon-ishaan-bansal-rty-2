@@ -15,6 +15,7 @@ from fastapi import APIRouter, HTTPException
 from openai import OpenAIError
 from pydantic import BaseModel, ConfigDict, Field
 
+from games.forge import complete
 from harness.model import ModelPolicy
 
 MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest"]
@@ -42,7 +43,8 @@ class Brain(ModelPolicy):
         super().__init__()
         self.client = self.client.with_options(timeout=14, max_retries=0)
         chosen = os.getenv("HARNESS_MODEL")
-        self.models = [chosen] if chosen else MODELS
+        gemini = "generativelanguage" in str(self.client.base_url)
+        self.models = [chosen] if chosen else (MODELS if gemini else [self.model])
 
     def request(self, instruction, context, *, tokens=400):
         last = None
@@ -50,12 +52,11 @@ class Brain(ModelPolicy):
             time.sleep(pause)
             for model in self.models:
                 try:
-                    response = self.client.chat.completions.create(
-                        model=model, temperature=0.3, max_tokens=tokens,
-                        messages=[{"role": "system", "content": instruction},
-                                  {"role": "user", "content": json.dumps(context, ensure_ascii=False)[:14000]}])
+                    text = complete(self.client, model, tokens=tokens, temperature=0.3, messages=[
+                        {"role": "system", "content": instruction},
+                        {"role": "user", "content": json.dumps(context, ensure_ascii=False)[:14000]}])
                     self.model = model
-                    return (response.choices[0].message.content or "").strip()
+                    return text.strip()
                 except OpenAIError as error:
                     last = error
         raise last

@@ -1,0 +1,500 @@
+{
+  "created": "2026-12-02T12:32:57Z",
+  "game": "2048",
+  "method": "The 2048 adapter exposes six named heuristic features of a move preview (blanks, corner, disorder, gain, pairs, rough); the learner tunes one additive weight per feature on top of the adapter's fixed ranking. After each completed game it proposes one candidate: the active weights with a single feature changed by one of [3, -3, 8, -8]. The candidate and the active policy replay the same seeds through the unchanged harness, first on 3 screening seeds and, if it leads there, on 24 separate confirmation seeds that alone decide promotion. When the pilot ends, the starting and final policies each play held-out seeds that neither the pilot nor the gate used, paired by seed, with a bootstrap interval on the mean difference.",
+  "gate": {
+    "seeds": 27,
+    "rule": "Promote only if, on 24 confirmation seeds, the paired mean score rises, wins outnumber losses, rejected moves do not increase, and the mean gain is at least 2 standard errors above zero; a higher score at the attempt cap counts as a win."
+  },
+  "pilot": {
+    "games": 300,
+    "trials": 53,
+    "promotions": 2,
+    "policy_start": {},
+    "policy_end": {
+      "pairs": 6.0
+    }
+  },
+  "search": [
+    {
+      "step": 1,
+      "candidate": "blanks=+3",
+      "gate_mean_delta": 702.67,
+      "gate_wins": 1,
+      "gate_losses": 1,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 1
+    },
+    {
+      "step": 2,
+      "candidate": "disorder=+3",
+      "gate_mean_delta": 591.33,
+      "gate_wins": 12,
+      "gate_losses": 12,
+      "promoted": false,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 2
+    },
+    {
+      "step": 3,
+      "candidate": "corner=+3",
+      "gate_mean_delta": -322.67,
+      "gate_wins": 1,
+      "gate_losses": 1,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 3
+    },
+    {
+      "step": 4,
+      "candidate": "gain=+3",
+      "gate_mean_delta": 25.33,
+      "gate_wins": 1,
+      "gate_losses": 2,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 4
+    },
+    {
+      "step": 5,
+      "candidate": "pairs=+3",
+      "gate_mean_delta": 2911.17,
+      "gate_wins": 19,
+      "gate_losses": 5,
+      "promoted": true,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 5
+    },
+    {
+      "step": 6,
+      "candidate": "pairs=+6",
+      "gate_mean_delta": 1293.83,
+      "gate_wins": 14,
+      "gate_losses": 10,
+      "promoted": true,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 6
+    },
+    {
+      "step": 7,
+      "candidate": "pairs=+9",
+      "gate_mean_delta": -74.67,
+      "gate_wins": 2,
+      "gate_losses": 1,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 7
+    },
+    {
+      "step": 8,
+      "candidate": "disorder=+3 pairs=+6",
+      "gate_mean_delta": -150.67,
+      "gate_wins": 1,
+      "gate_losses": 2,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 8
+    },
+    {
+      "step": 9,
+      "candidate": "gain=+3 pairs=+6",
+      "gate_mean_delta": -2305.33,
+      "gate_wins": 1,
+      "gate_losses": 2,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 9
+    },
+    {
+      "step": 10,
+      "candidate": "blanks=+3 pairs=+6",
+      "gate_mean_delta": -976,
+      "gate_wins": 1,
+      "gate_losses": 2,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 10
+    },
+    {
+      "step": 11,
+      "candidate": "corner=+3 pairs=+6",
+      "gate_mean_delta": -133.33,
+      "gate_wins": 2,
+      "gate_losses": 1,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 11
+    },
+    {
+      "step": 12,
+      "candidate": "pairs=+6 rough=+3",
+      "gate_mean_delta": -5046.67,
+      "gate_wins": 0,
+      "gate_losses": 3,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 12
+    },
+    {
+      "step": 13,
+      "candidate": "blanks=-3 pairs=+6",
+      "gate_mean_delta": -882.67,
+      "gate_wins": 1,
+      "gate_losses": 2,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 13
+    },
+    {
+      "step": 14,
+      "candidate": "corner=-3 pairs=+6",
+      "gate_mean_delta": -2776,
+      "gate_wins": 1,
+      "gate_losses": 2,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 14
+    },
+    {
+      "step": 15,
+      "candidate": "disorder=-3 pairs=+6",
+      "gate_mean_delta": -4194.67,
+      "gate_wins": 0,
+      "gate_losses": 3,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 15
+    },
+    {
+      "step": 16,
+      "candidate": "gain=-3 pairs=+6",
+      "gate_mean_delta": -1810.67,
+      "gate_wins": 1,
+      "gate_losses": 2,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 16
+    },
+    {
+      "step": 17,
+      "candidate": "pairs=+3",
+      "gate_mean_delta": -5041.33,
+      "gate_wins": 0,
+      "gate_losses": 3,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 17
+    },
+    {
+      "step": 18,
+      "candidate": "pairs=+6 rough=-3",
+      "gate_mean_delta": -1389.33,
+      "gate_wins": 1,
+      "gate_losses": 2,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 18
+    },
+    {
+      "step": 19,
+      "candidate": "disorder=+8 pairs=+6",
+      "gate_mean_delta": -9042.67,
+      "gate_wins": 0,
+      "gate_losses": 3,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 19
+    },
+    {
+      "step": 20,
+      "candidate": "gain=+8 pairs=+6",
+      "gate_mean_delta": -1536,
+      "gate_wins": 1,
+      "gate_losses": 2,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 20
+    },
+    {
+      "step": 21,
+      "candidate": "pairs=+14",
+      "gate_mean_delta": -1465.33,
+      "gate_wins": 1,
+      "gate_losses": 2,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 21
+    },
+    {
+      "step": 22,
+      "candidate": "pairs=+6 rough=+8",
+      "gate_mean_delta": -9913.33,
+      "gate_wins": 0,
+      "gate_losses": 3,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 22
+    },
+    {
+      "step": 23,
+      "candidate": "blanks=+8 pairs=+6",
+      "gate_mean_delta": -134.67,
+      "gate_wins": 1,
+      "gate_losses": 2,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 23
+    },
+    {
+      "step": 24,
+      "candidate": "corner=+8 pairs=+6",
+      "gate_mean_delta": -624.17,
+      "gate_wins": 7,
+      "gate_losses": 7,
+      "promoted": false,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 24
+    },
+    {
+      "step": 25,
+      "candidate": "disorder=-8 pairs=+6",
+      "gate_mean_delta": -4746.67,
+      "gate_wins": 0,
+      "gate_losses": 3,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 25
+    },
+    {
+      "step": 26,
+      "candidate": "gain=-8 pairs=+6",
+      "gate_mean_delta": -4633.33,
+      "gate_wins": 1,
+      "gate_losses": 2,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 26
+    },
+    {
+      "step": 27,
+      "candidate": "blanks=-8 pairs=+6",
+      "gate_mean_delta": -774.67,
+      "gate_wins": 0,
+      "gate_losses": 3,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 27
+    },
+    {
+      "step": 28,
+      "candidate": "pairs=-2",
+      "gate_mean_delta": -6594.67,
+      "gate_wins": 0,
+      "gate_losses": 3,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 28
+    },
+    {
+      "step": 29,
+      "candidate": "corner=-8 pairs=+6",
+      "gate_mean_delta": -1869.33,
+      "gate_wins": 1,
+      "gate_losses": 2,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 29
+    },
+    {
+      "step": 30,
+      "candidate": "pairs=+6 rough=-8",
+      "gate_mean_delta": -4938.67,
+      "gate_wins": 0,
+      "gate_losses": 3,
+      "promoted": false,
+      "stage": "screen",
+      "gate_seeds": 3,
+      "after_game": 30
+    },
+    {
+      "step": 31,
+      "candidate": "disorder=+3 pairs=+6",
+      "gate_mean_delta": -838.67,
+      "gate_wins": 12,
+      "gate_losses": 12,
+      "promoted": false,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 31
+    },
+    {
+      "step": 32,
+      "candidate": "gain=+3 pairs=+6",
+      "gate_mean_delta": 416.17,
+      "gate_wins": 16,
+      "gate_losses": 7,
+      "promoted": false,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 32
+    },
+    {
+      "step": 33,
+      "candidate": "pairs=+9",
+      "gate_mean_delta": -167.17,
+      "gate_wins": 14,
+      "gate_losses": 10,
+      "promoted": false,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 33
+    },
+    {
+      "step": 34,
+      "candidate": "pairs=+6 rough=+3",
+      "gate_mean_delta": -3943.33,
+      "gate_wins": 3,
+      "gate_losses": 21,
+      "promoted": false,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 34
+    },
+    {
+      "step": 35,
+      "candidate": "blanks=+3 pairs=+6",
+      "gate_mean_delta": 428.17,
+      "gate_wins": 15,
+      "gate_losses": 9,
+      "promoted": false,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 35
+    },
+    {
+      "step": 36,
+      "candidate": "corner=+3 pairs=+6",
+      "gate_mean_delta": -430.83,
+      "gate_wins": 8,
+      "gate_losses": 5,
+      "promoted": false,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 36
+    },
+    {
+      "step": 37,
+      "candidate": "disorder=-3 pairs=+6",
+      "gate_mean_delta": -1645.83,
+      "gate_wins": 6,
+      "gate_losses": 18,
+      "promoted": false,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 37
+    },
+    {
+      "step": 38,
+      "candidate": "gain=-3 pairs=+6",
+      "gate_mean_delta": -551.33,
+      "gate_wins": 10,
+      "gate_losses": 14,
+      "promoted": false,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 38
+    },
+    {
+      "step": 39,
+      "candidate": "pairs=+3",
+      "gate_mean_delta": -1293.83,
+      "gate_wins": 10,
+      "gate_losses": 14,
+      "promoted": false,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 39
+    },
+    {
+      "step": 40,
+      "candidate": "pairs=+6 rough=-3",
+      "gate_mean_delta": 438.5,
+      "gate_wins": 17,
+      "gate_losses": 7,
+      "promoted": false,
+      "stage": "confirm",
+      "gate_seeds": 24,
+      "after_game": 40
+    }
+  ],
+  "heldout": {
+    "seeds": 200,
+    "baseline_mean": 5433.4,
+    "tuned_mean": 9258.2,
+    "paired_mean_delta": 3824.8,
+    "ci95": [
+      3407.0,
+      4223.7
+    ],
+    "wins": 177,
+    "losses": 23,
+    "ties": 0,
+    "attempt_cap": 600
+  },
+  "heldout_uncapped": {
+    "seeds": 100,
+    "baseline_mean": 5597.4,
+    "tuned_mean": 13628.2,
+    "paired_mean_delta": 8030.8,
+    "ci95": [
+      6813.0,
+      9291.9
+    ],
+    "wins": 91,
+    "losses": 9,
+    "ties": 0,
+    "attempt_cap": 5000,
+    "baseline_at_cap": 0,
+    "tuned_at_cap": 0
+  },
+  "verdict": "After 2 gated promotions, the tuned 2048 policy averaged 9,258 against 5,433 on 200 held-out seeds, a paired gain of 3,825 points (95% CI 3,407 to 4,224).",
+  "notes": [
+    "A second held-out set of 100 other unseen seeds with a 5,000-move cap, so games can finish: tuned 13,628 against 5,597, paired difference 8,031 (95% CI 6,813 to 9,292), 91 wins and 9 losses.",
+    "The policy is deterministic one-step lookahead over harness tool previews. No model is involved in this experiment.",
+    "Games stop at 600 moves. 148 tuned and 12 baseline held-out games were still alive at the cap, so scores there are a lower bound.",
+    "Rejected moves on held-out seeds: 0 tuned, 0 baseline.",
+    "During the pilot itself, the 294 games played after the last promotion averaged 3,780 points above the frozen policy on the same fresh seeds.",
+    "The search is a local coordinate search and many candidates are tested, which is why the result is judged on held-out seeds and not on the gate's own seeds.",
+    "This tunes 2048's heuristic weights only. Adapters that expose no features keep the earlier reward-weight candidates under the same gate. An earlier 1,000-game pilot with a stricter three-seed gate promoted 0 of 4 candidates."
+  ]
+}

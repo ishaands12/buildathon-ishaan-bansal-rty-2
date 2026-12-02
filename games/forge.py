@@ -79,6 +79,23 @@ Rules for the module:
 '''
 
 
+def complete(client, model, messages, *, tokens, temperature):
+    """One chat completion that works across OpenAI-compatible providers.
+
+    Newer OpenAI models take max_completion_tokens and a fixed temperature, so a
+    rejected request is retried once in that shape.
+    """
+    try:
+        response = client.chat.completions.create(model=model, messages=messages,
+                                                  temperature=temperature, max_tokens=tokens)
+    except Exception as error:
+        if getattr(error, "status_code", None) != 400:
+            raise
+        response = client.chat.completions.create(model=model, messages=messages,
+                                                  max_completion_tokens=tokens * 3)
+    return response.choices[0].message.content or ""
+
+
 class ForgeError(Exception):
     """The request cannot be forged; the message is safe to show."""
 
@@ -139,7 +156,8 @@ def code_guardrails(source):
                     problems.append(f"Access to '{node.attr}' is not allowed.")
     for node in ast.walk(tree):
         if isinstance(node, ast.Name):
-            if node.id in BANNED_NAMES or (node.id.startswith("__") and node.id not in ALLOWED_DUNDERS):
+            if node.id in BANNED_NAMES or (node.id.startswith("__") and node.id.strip("_")
+                                           and node.id not in ALLOWED_DUNDERS):
                 problems.append(f"Use of '{node.id}' is not allowed.")
             elif node.id in modules and id(node) not in bases:
                 problems.append(f"Module '{node.id}' may only be used as '{node.id}.<member>'.")
@@ -294,7 +312,8 @@ def run_playtest(path, game_id):
 def parse_reply(text):
     name = re.search(r"###\s*NAME\s*\n+(.+)", text)
     skill = re.search(r"###\s*SKILL\s*\n(.+?)###\s*CODE", text, re.S)
-    code = re.search(r"```(?:python)?\n(.+?)```", text, re.S)
+    code = re.search(r"```(?:python|py)?[ \t]*\n(.+?)(?:```|\Z)", text, re.S) or re.search(
+        r"###\s*CODE\s*\n(.+)\Z", text, re.S)
     if not (name and skill and code):
         return None
     return name.group(1).strip().strip("#* ")[:48], skill.group(1).strip()[:2400], code.group(1).strip() + "\n"
@@ -309,7 +328,9 @@ class ForgeModel:
         self.policy = ModelPolicy()
         self.policy.client = self.policy.client.with_options(timeout=75, max_retries=0)
         chosen = os.getenv("FORGE_MODEL") or os.getenv("HARNESS_MODEL")
-        self.models = [chosen] if chosen else ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest"]
+        gemini = "generativelanguage" in str(self.policy.client.base_url)
+        self.models = [chosen] if chosen else (
+            ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest"] if gemini else [self.policy.model])
 
     def write(self, messages):
         last = None
@@ -317,9 +338,7 @@ class ForgeModel:
             time.sleep(pause)
             for model in self.models:
                 try:
-                    response = self.policy.client.chat.completions.create(
-                        model=model, messages=messages, temperature=0.4, max_tokens=6000)
-                    return (response.choices[0].message.content or ""), model
+                    return complete(self.policy.client, model, messages, tokens=6000, temperature=0.4), model
                 except Exception as error:  # provider errors vary by backend
                     last = error
         raise ForgeError(f"The model provider is unavailable ({type(last).__name__}). Try again in a moment.")

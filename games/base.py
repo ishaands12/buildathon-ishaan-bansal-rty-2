@@ -46,3 +46,11 @@ class GameInterface(ABC):
 
     def rank_preview(self, preview: dict) -> float:
         return float(preview["reward_delta"])
+
+    def preview_features(self, preview: dict) -> dict:
+        """Optional named numeric features of a preview that a learner may reweight.
+
+        Scale each feature so that a weight change of 1 is a small adjustment.
+        Adapters that return {} keep their fixed rank_preview ordering.
+        """
+        return {}
