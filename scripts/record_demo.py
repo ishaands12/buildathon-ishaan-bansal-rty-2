@@ -6,6 +6,7 @@ Everything on screen is the live app. Captions are an overlay added by this scri
 Needs Playwright's Chromium and ffmpeg. Writes dashboard/static/demo.mp4.
 """
 
+import os
 import shutil
 import subprocess
 import sys
@@ -43,11 +44,11 @@ MARKS = {}
 NARRATION = [
     ("start", 0.6, "A model alone can't play a game. It guesses. It fumbles. It loses."),
     ("beat 1", 0.8, "So we built it a harness. Tools. Guardrails. A verifier. Memory. And a loop that recovers from its own mistakes."),
-    ("beat 2", 1.2, "Here it is, live. Illegal moves are caught in red. Recovery fires, and the strategy note is rewritten."),
+    ("beat 2", 1.2, "Here it is, live. Illegal moves are caught in red. Recovery fires. The strategy is rewritten."),
     ("coach", 0.3, "Ask the coach why, and it answers from the run's own events."),
     ("beat 3", 1.0, "When there's Ishaan, you know there's more."),
-    ("beat 4", 0.6, "Describe a game, and the harness builds it. The model writes it, guardrails check the code, and the harness playtests it."),
-    ("forged", 0.4, "A game that didn't exist a minute ago, played by the same loop."),
+    ("beat 4", 0.6, "Now describe any game. Say, a chef hopping across cooling lava, grabbing chili peppers as the volcano rises."),
+    ("forged", 0.4, "The model writes it, guardrails check it, the harness playtests it. Volcano Chef, played by the very same loop."),
     ("arcade", 0.8, "You can play too, and the director personalises it to your style."),
     ("learning", 0.6, "And it learns. Plus three thousand eight hundred points, on seeds it never saw."),
     ("beat 5", 1.2, "Drizzy. A harness for harnesses. Chess drops in next."),
@@ -57,21 +58,47 @@ MUSIC = ("aevalsrc='0.22*(sin(2*PI*110*t)+0.8*sin(2*PI*164.81*t)+0.7*sin(2*PI*22
          "+0.10*sin(2*PI*55*t)*pow(abs(sin(PI*t*0.5)),8)':s=44100")
 
 
+def speak(text, stem):
+    """Narration clip. Uses an OpenAI voice when DEMO_TTS_KEY is set, else the system voice."""
+    key = os.getenv("DEMO_TTS_KEY")
+    if key:
+        try:
+            from openai import OpenAI
+
+            clip = stem.with_suffix(".wav")
+            with OpenAI(api_key=key).audio.speech.with_streaming_response.create(
+                    model="gpt-4o-mini-tts", voice="ash", input=text, response_format="wav",
+                    instructions="A confident, warm narrator for a short product film. Natural and unhurried, "
+                                 "with a little dry wit. Not an announcer.") as response:
+                response.stream_to_file(clip)
+            return clip
+        except Exception as error:
+            print(f"voice model unavailable ({type(error).__name__}); using the system voice", flush=True)
+    clip = stem.with_suffix(".aiff")
+    done = subprocess.run(["say", "-v", "Daniel", "-r", "178", "-o", str(clip), text])
+    return clip if done.returncode == 0 else None
+
+
 def add_sound(silent, folder):
     """Narration with the system voice plus a synthesized music bed. No third-party audio."""
     duration = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                      str(silent)], capture_output=True, text=True).stdout.strip())
     inputs, filters, labels = ["-i", str(silent), "-f", "lavfi", "-t", f"{duration:.2f}", "-i", MUSIC], [], []
     clips = 0
+    free_from = 0.0
     for after, offset, text in NARRATION:
         if after != "start" and after not in MARKS:
             continue
         at = (MARKS.get(after, 0) + offset)
-        clip = folder / f"voice-{clips}.aiff"
-        if subprocess.run(["say", "-v", "Daniel", "-r", "178", "-o", str(clip), text]).returncode != 0:
+        clip = speak(text, folder / f"voice-{clips}")
+        if clip is None:
             return False
+        length = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                       str(clip)], capture_output=True, text=True).stdout.strip() or 0)
+        at = max(at, free_from)
+        free_from = at + length + 0.3
         inputs += ["-i", str(clip)]
-        filters.append(f"[{clips + 2}:a]adelay={int(at * 1000)}:all=1,volume=1.5[v{clips}]")
+        filters.append(f"[{clips + 2}:a]aresample=44100,adelay={int(at * 1000)}:all=1,volume=1.6[v{clips}]")
         labels.append(f"[v{clips}]")
         clips += 1
     filters.append(f"[1:a]lowpass=f=1400,aecho=0.8:0.6:420:0.35,volume=0.55,afade=t=in:d=2,afade=t=out:st={duration - 3:.2f}:d=3[bed]")
@@ -187,7 +214,10 @@ def main():
         caption("The reveal: describe a game, and the harness builds it.")
         page.wait_for_timeout(700)
         page.locator("#prompt").click()
-        page.keyboard.type("Four in a row on a 5x5 board with gravity against a random opponent. Moves are column numbers.", delay=11)
+        page.keyboard.type("Volcano Chef: on a 6x6 grid you are a chef hopping up, down, left or right across cooling lava rock "
+                           "to grab chili peppers worth 10 points each. Every 4 moves the lava rises and swallows the lowest "
+                           "remaining row. Standing in lava ends the run. New peppers keep appearing. Show the chef as C, "
+                           "peppers as *, lava as ~. Cap at 40 moves.", delay=9)
         page.locator("#build").click()
         caption("The model writes it. Guardrails check the code. The harness playtests three full games.")
         step("forge result", lambda: page.locator("#result a.btn.primary").wait_for(timeout=45000))
@@ -199,7 +229,7 @@ def main():
         page.wait_for_timeout(1000)
         caption("A game that did not exist a minute ago, played by the same loop. No change to the harness.")
         step("run forged", lambda: page.locator("#start").click())
-        page.wait_for_timeout(4200)
+        page.wait_for_timeout(5600)
         page.goto(BASE + "/arcade?game=2048")
         mark("arcade")
         page.wait_for_timeout(1300)

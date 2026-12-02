@@ -1,0 +1,121 @@
+{
+ "id": "volcano-chef-e411f5",
+ "name": "Volcano Chef",
+ "prompt": "Volcano Chef: on a 6x6 grid you are a chef hopping up, down, left or right across cooling lava rock to grab chili peppers worth 10 points each. Every 4 moves the lava rises and swallows the lowest remaining row. Standing in lava ends the run. New peppers keep appearing. Show the chef as C, peppers as *, lava as ~. Cap at 40 moves.",
+ "skill": "You are a chef C hopping across a 6x6 grid of cooling lava rock to gather chili peppers *.\nEach pepper is worth 10 points. Use legal_moves to find valid directional hops.\nValid moves are \"UP\", \"DOWN\", \"LEFT\", \"RIGHT\".\nEvery 4 moves, the lava rises and consumes the lowest remaining row of the grid.\nStanding in lava ~ or moving off the grid ends the run. New peppers spawn periodically.\nUse simulate_move to preview the safety and reward of each move.\nA good move avoids the rising lava, stays safely within grid boundaries, and collects * peppers.\nPlan your path carefully to maximize score before the 40-step limit is reached.",
+ "attempts": [
+  {
+   "attempt": 1,
+   "model": "gemini-3.5-flash-lite",
+   "seconds": 4.3,
+   "lines": 114,
+   "checks": [
+    {
+     "name": "State has the public contract keys",
+     "ok": true,
+     "detail": "missing []"
+    },
+    {
+     "name": "State avoids reserved keys",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Grid is a rectangular 2D list",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "State is JSON-safe",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Opening offers legal string moves",
+     "ok": true,
+     "detail": "['UP', 'LEFT', 'RIGHT']"
+    },
+    {
+     "name": "simulate_move returns resulting_state and reward_delta",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "simulate_move leaves the live game and RNG untouched",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Illegal moves raise ValueError",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "apply_move reports ok, new_state, and a consistent reward_delta",
+     "ok": true,
+     "detail": "{'ok': True, 'reward_delta': 0}"
+    },
+    {
+     "name": "move_count advances",
+     "ok": true,
+     "detail": "0 -> 1"
+    },
+    {
+     "name": "Three full harness games end within step_budget",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 160, 'moves': 40, 'rejected': 0, 'terminal': True, 'status': 'Chef grabbed a chili pepper!'}, {'seed': 1, 'score': 170, 'moves': 40, 'rejected': 0, 'terminal': True, 'status': 'Chef hopped.'}, {'seed': 2, 'score': 190, 'moves': 40, 'rejected': 0, 'terminal': True, 'status': 'Ch"
+    },
+    {
+     "name": "The verifier accepted every move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 160, 'moves': 40, 'rejected': 0, 'terminal': True, 'status': 'Chef grabbed a chili pepper!'}, {'seed': 1, 'score': 170, 'moves': 40, 'rejected': 0, 'terminal': True, 'status': 'Chef hopped.'}, {'seed': 2, 'score': 190, 'moves': 40, 'rejected': 0, 'terminal': True, 'status': 'Ch"
+    },
+    {
+     "name": "A repeated seed reproduces the same game",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "Games last more than one move",
+     "ok": true,
+     "detail": "[{'seed': 0, 'score': 160, 'moves': 40, 'rejected': 0, 'terminal': True, 'status': 'Chef grabbed a chili pepper!'}, {'seed': 1, 'score': 170, 'moves': 40, 'rejected': 0, 'terminal': True, 'status': 'Chef hopped.'}, {'seed': 2, 'score': 190, 'moves': 40, 'rejected': 0, 'terminal': True, 'status': 'Ch"
+    },
+    {
+     "name": "playtest-summary",
+     "ok": true,
+     "detail": "[{\"seed\": 0, \"score\": 160, \"moves\": 40, \"rejected\": 0, \"terminal\": true, \"status\": \"Chef grabbed a chili pepper!\"}, {\"seed\": 1, \"score\": 170, \"moves\": 40, \"rejected\": 0, \"terminal\": true, \"status\": \"Chef hopped.\"}, {\"seed\": 2, \"score\": 190, \"moves\": 40, \"rejected\": 0, \"terminal\": true, \"status\": \"Chef grabbed a chili pepper!\"}]"
+    }
+   ]
+  }
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "created": "2026-12-02T12:57:33Z",
+ "remix_of": null,
+ "playtest": [
+  {
+   "seed": 0,
+   "score": 160,
+   "moves": 40,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Chef grabbed a chili pepper!"
+  },
+  {
+   "seed": 1,
+   "score": 170,
+   "moves": 40,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Chef hopped."
+  },
+  {
+   "seed": 2,
+   "score": 190,
+   "moves": 40,
+   "rejected": 0,
+   "terminal": true,
+   "status": "Chef grabbed a chili pepper!"
+  }
+ ],
+ "lines": 114
+}
